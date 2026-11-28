@@ -1,5 +1,6 @@
 function openManualSection(section){
 
+    window.trackER175Event?.("manual_section_view", { section: String(section || "unknown") });
     currentManualSection = section;
     currentCategory = section;
 
