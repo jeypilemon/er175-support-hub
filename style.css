@@ -5546,3 +5546,35 @@ input#search:focus-visible {
 .component-detail-section h3{margin:0 0 6px;font-size:14px;color:var(--muted)}
 .component-detail-section p{margin:0;line-height:1.55;white-space:pre-line}
 @media(max-width:600px){.component-detail-modal{padding:12px}.component-detail-dialog{padding:17px;max-height:90vh}.component-detail-heading{flex-direction:column}.component-detail-download{align-self:flex-start}.component-detail-image{max-height:280px}}
+
+
+/* ER175 Component Guide — numbered category markers and component index */
+.component-toolbar-redesign{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.component-guide-search{position:relative;display:flex;align-items:center;min-width:min(100%,230px);flex:1;max-width:340px}
+.component-guide-search input{width:100%;min-width:0;padding:10px 36px 10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:13px}
+.component-guide-search>span{position:absolute;right:12px;color:var(--muted);font-size:20px;pointer-events:none}
+.component-category-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.component-legend-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);font-size:12px;font-weight:650;cursor:pointer;transition:border-color .15s,background .15s}
+.component-legend-chip.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.component-legend-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#f1743a}
+.component-legend-dot.engine{background:#f1743a}.component-legend-dot.electrical{background:#4d9fe8}.component-legend-dot.safety{background:#e35c61}.component-legend-dot.utility{background:#48a77a}.component-legend-dot.all{background:linear-gradient(90deg,#f1743a 0 25%,#4d9fe8 25% 50%,#e35c61 50% 75%,#48a77a 75%)}
+.component-marker{display:flex;align-items:center;justify-content:center;width:29px;height:29px;padding:0;border:2px solid #fff;border-radius:50%;color:#fff;font:700 10px/1 ui-monospace,SFMono-Regular,monospace;box-shadow:0 2px 7px rgba(0,0,0,.4);cursor:pointer;z-index:2}
+.component-marker.marker-engine,.component-index-number.marker-engine{background:#f1743a}
+.component-marker.marker-electrical,.component-index-number.marker-electrical{background:#287fc4}
+.component-marker.marker-safety,.component-index-number.marker-safety{background:#c83e49}
+.component-marker.marker-utility,.component-index-number.marker-utility{background:#27865c}
+.component-marker:hover{transform:translate(-50%,-50%) scale(1.14);filter:brightness(1.12)}
+.component-marker.active{transform:translate(-50%,-50%) scale(1.2);outline:3px solid rgba(255,255,255,.78);outline-offset:2px;z-index:5}
+.component-index{padding:15px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.component-index-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.component-index-heading h3{margin:0 0 4px;font-size:16px}
+.component-index-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+.component-index-count{flex:0 0 auto;color:var(--muted);font-size:12px}
+.component-index-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.component-index-item{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.component-index-item:hover,.component-index-item.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.component-index-number{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;flex:0 0 27px;border:1px solid rgba(255,255,255,.8);border-radius:50%;color:#fff;font:700 9px ui-monospace,SFMono-Regular,monospace}
+.component-index-name{min-width:0;flex:1;font-size:12px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.component-index-arrow{color:var(--muted);font-size:19px}
+.component-index-empty{grid-column:1/-1;margin:4px 0;color:var(--muted);font-size:13px}
+@media(max-width:600px){.component-toolbar-redesign{align-items:stretch}.component-toolbar-redesign .component-side-switch{align-self:flex-start}.component-guide-search{max-width:none}.component-index{padding:11px}.component-index-list{grid-template-columns:1fr}.component-legend-chip{font-size:11px;padding:6px 8px}.component-marker{width:27px;height:27px;font-size:9px}}
