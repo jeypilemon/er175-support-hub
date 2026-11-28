@@ -30,3 +30,4 @@
 :root[data-theme="dark"] .site-page-back,:root[data-theme="dark"] .site-page-theme { background:#20262d; border-color:#39414a; color:#eef1f4; }
 :root[data-theme="dark"] .site-page-content a { color:#ff6872; }
 @media(max-width:600px) { .site-page-shell { width:calc(100% - 22px); margin:16px auto 32px; } .site-page-topbar { margin-bottom:12px; } .site-page-card { border-radius:15px; } .site-page-content section { padding:17px 0; } }
+\n.analytics-optout-button{border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}\n.analytics-optout-button:hover{opacity:.75}\n
