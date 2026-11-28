@@ -5581,3 +5581,31 @@ input#search:focus-visible {
 
 /* Numbered component markers use a steady selected state (no pulse). */
 .component-marker,.component-marker.active{animation:none!important}
+
+
+/* ER175 Component Guide — local enhancement pack */
+.component-index-groups{display:grid;gap:9px}
+.component-index-group{overflow:hidden;border:1px solid var(--border);border-radius:11px;background:var(--card)}
+.component-index-group>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;cursor:pointer;list-style:none;font-size:13px;font-weight:700}
+.component-index-group>summary::-webkit-details-marker{display:none}
+.component-index-group>summary::after{content:"▾";color:var(--muted);font-size:13px;transition:transform .18s}
+.component-index-group:not([open])>summary::after{transform:rotate(-90deg)}
+.component-group-title{display:inline-flex;align-items:center;gap:9px}
+.component-group-count{min-width:23px;padding:3px 7px;border-radius:999px;background:var(--surface);color:var(--muted);font-size:11px;text-align:center}
+.component-index-group .component-index-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 10px 10px}
+.component-marker{position:absolute;transform:translate(-50%,-50%);transition:transform .15s ease,filter .15s ease,outline .15s ease}
+.component-marker:hover{transform:translate(-50%,-50%) scale(1.16)}
+.component-marker.active{transform:translate(-50%,-50%) scale(1.22);outline:3px solid rgba(255,255,255,.82);outline-offset:2px;z-index:8}
+.component-category-label{display:inline-flex;align-items:center;padding:4px 9px;border:1px solid transparent;border-radius:999px;font-size:11px;font-weight:750;letter-spacing:.02em}
+.component-category-engine{background:rgba(241,116,58,.13);border-color:rgba(241,116,58,.38);color:#f1743a}
+.component-category-electrical{background:rgba(40,127,196,.13);border-color:rgba(40,127,196,.38);color:#4d9fe8}
+.component-category-safety{background:rgba(200,62,73,.13);border-color:rgba(200,62,73,.38);color:#e35c61}
+.component-category-utility{background:rgba(39,134,92,.13);border-color:rgba(39,134,92,.38);color:#48a77a}
+.component-detail-section:nth-of-type(2){padding:15px;border:1px solid var(--border);border-radius:11px;background:var(--surface);margin:8px 0}
+.component-detail-section h3{font-size:12px;text-transform:uppercase;letter-spacing:.055em}
+.component-detail-section p{font-size:14px;line-height:1.65}
+.component-index-item.selected{box-shadow:inset 3px 0 0 var(--accent)}
+@media(max-width:600px){.component-index-group .component-index-list{grid-template-columns:1fr}.component-index-group>summary{padding:10px}.component-detail-section p{font-size:13px}}
+
+/* Hide the owner's manual promo card throughout the Manual tab. */
+.manual-download-card { display: none !important; }
