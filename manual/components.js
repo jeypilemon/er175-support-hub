@@ -75,19 +75,19 @@ function renderManualComponents() {
           <button type="button" class="component-legend-chip ${activeComponentCategory==="All"?"active":""}" onclick="filterComponentCategory('All')"><span class="component-legend-dot all"></span>All components</button>
           ${COMPONENT_GROUPS.map(g=>`<button type="button" class="component-legend-chip ${activeComponentCategory===g.key?"active":""}" onclick="filterComponentCategory('${g.key}')"><span class="component-legend-dot ${g.className}"></span>${g.label}</button>`).join("")}
         </div>
+        <section class="component-index" aria-labelledby="componentIndexTitle">
+          <div class="component-index-heading">
+            <div><h3 id="componentIndexTitle">Component index</h3><p>Search by name, then select a component to open its details.</p></div>
+            <span id="componentIndexCount" class="component-index-count"></span>
+          </div>
+          <div id="componentIndexList" class="component-index-groups"></div>
+        </section>
         <div class="component-bike-area">
           <div class="bike-image-wrapper">
             <img id="componentBikeImage" src="assets/images/er175-sideview-${activeComponentSide.toLowerCase()}.png" class="bike-image" alt="Motorstar ER175 ${activeComponentSide.toLowerCase()} side component reference">
             <div id="componentMarkers"></div>
           </div>
         </div>
-        <section class="component-index" aria-labelledby="componentIndexTitle">
-          <div class="component-index-heading">
-            <div><h3 id="componentIndexTitle">Component index</h3><p>Search by name, then select a component to locate it on the motorcycle.</p></div>
-            <span id="componentIndexCount" class="component-index-count"></span>
-          </div>
-          <div id="componentIndexList" class="component-index-groups"></div>
-        </section>
       </div>`;
     renderComponentMarkers();
 }
@@ -107,7 +107,7 @@ function renderComponentMarkers() {
     markers.innerHTML=indexed.map(({item,number,group})=>`
       <button type="button" class="component-marker marker-${group.className} ${selectedComponentID==item.ID?"active":""}"
         style="left:${Number(item["X Position"])}%;top:${Number(item["Y Position"])}%;"
-        onclick="selectComponent('${escapeComponentHTML(item.ID)}')" title="${escapeComponentHTML(item["Component"])}"
+        data-component-id="${escapeComponentHTML(item.ID)}" title="${escapeComponentHTML(item["Component"])}"
         aria-label="Open component ${number}: ${escapeComponentHTML(item["Component"])}"><span>${number}</span></button>`).join("");
     list.innerHTML=COMPONENT_GROUPS.map(group=>{
       const entries=indexed.filter(x=>x.group.key===group.key);
@@ -116,7 +116,7 @@ function renderComponentMarkers() {
       return `<details class="component-index-group" ${open?"open":""}>
         <summary><span class="component-group-title"><span class="component-legend-dot ${group.className}"></span>${group.label}</span><span class="component-group-count">${entries.length}</span></summary>
         <div class="component-index-list">${entries.map(({item,number})=>`
-          <button type="button" class="component-index-item ${selectedComponentID==item.ID?"selected":""}" onclick="selectComponent('${escapeComponentHTML(item.ID)}')">
+          <button type="button" class="component-index-item ${selectedComponentID==item.ID?"selected":""}" data-component-id="${escapeComponentHTML(item.ID)}" aria-pressed="${selectedComponentID==item.ID?"true":"false"}">
             <span class="component-index-number marker-${group.className}">${number}</span><span class="component-index-name">${escapeComponentHTML(item["Component"])}</span><span class="component-index-arrow" aria-hidden="true">›</span>
           </button>`).join("")}</div></details>`;
     }).join("") || '<p class="component-index-empty">No components match your search or selected category.</p>';
@@ -125,14 +125,22 @@ function renderComponentMarkers() {
 }
 
 function selectComponent(id) {
-    selectedComponentID=id;
-    const item=manualComponents.find(x=>x.ID==id);
+    const item=manualComponents.find(x=>String(x.ID)===String(id));
     if(!item)return;
+    selectedComponentID=String(item.ID);
     const side=String(item["Image Side"]||"Left");
     if(side.toLowerCase()!==activeComponentSide.toLowerCase()){
         activeComponentSide=side;
         renderManualComponents();
-    } else renderComponentMarkers();
+    } else {
+        renderComponentMarkers();
+    }
+    const selectedButton=document.querySelector(`[data-component-id="${CSS.escape(String(item.ID))}"].component-index-item`);
+    if(selectedButton){
+        selectedButton.classList.add("selected");
+        selectedButton.setAttribute("aria-pressed","true");
+        selectedButton.scrollIntoView({block:"nearest",behavior:"smooth"});
+    }
     openComponentDetailModal(item);
 }
 function openComponentDetailModal(item) {
@@ -168,6 +176,15 @@ function closeComponentDetailModal() {
     window.__er175ComponentDetailModalReady=true;
     document.addEventListener("click",e=>{const m=document.getElementById("componentDetailModal");if(m&&e.target===m)closeComponentDetailModal();});
     document.addEventListener("keydown",e=>{const m=document.getElementById("componentDetailModal");if(e.key==="Escape"&&m&&m.classList.contains("show"))closeComponentDetailModal();});
+})();
+// Route clicks from filtered index results and map markers through one selection handler.
+(function initComponentSelection(){
+    if(window.__er175ComponentSelectionReady)return;
+    window.__er175ComponentSelectionReady=true;
+    document.addEventListener("click",event=>{
+        const target=event.target.closest("[data-component-id]");
+        if(target)selectComponent(target.getAttribute("data-component-id"));
+    });
 })();
 function filterComponentCategory(category){activeComponentCategory=category;renderManualComponents();}
 function changeComponentSide(side){activeComponentSide=side;renderManualComponents();}
