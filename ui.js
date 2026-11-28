@@ -416,6 +416,10 @@ function toggleCard(id){
 
 
     card.classList.toggle("active");
+    if (card.classList.contains("active") && typeof window.trackER175Event === "function") {
+        const title = card.closest(".troubleshoot-card")?.querySelector("h3")?.textContent?.trim();
+        window.trackER175Event("troubleshooting_guide_opened", { guide: (title || "unknown").slice(0, 100) });
+    }
 
 
 }
@@ -438,6 +442,9 @@ function updateTabUI() {
 
 function switchTab(tab) {
 
+    if (typeof window.trackER175Event === "function") {
+        window.trackER175Event("tab_view", { tab });
+    }
     currentTab = tab;
 
     // Hide Trending Parts immediately outside the Parts tabs; refresh it when returning.
