@@ -61,10 +61,6 @@ function renderManualComponents() {
     content.innerHTML = `
       <div class="component-guide component-guide-redesign">
         <div class="component-toolbar component-toolbar-redesign">
-          <div class="component-side-switch" aria-label="Choose motorcycle side">
-            <button type="button" class="${activeComponentSide==="Left"?"active":""}" onclick="changeComponentSide('Left')">Left</button>
-            <button type="button" class="${activeComponentSide==="Right"?"active":""}" onclick="changeComponentSide('Right')">Right</button>
-          </div>
           <label class="component-guide-search">
             <span class="sr-only">Search components</span>
             <input id="componentSearchInput" type="search" value="${escapeComponentHTML(componentSearch)}" placeholder="Find a component..." oninput="searchComponent(this.value)">
@@ -87,14 +83,18 @@ function renderManualComponents() {
             <img id="componentBikeImage" src="assets/images/er175-sideview-${activeComponentSide.toLowerCase()}.png" class="bike-image" alt="Motorstar ER175 ${activeComponentSide.toLowerCase()} side component reference">
             <div id="componentMarkers"></div>
           </div>
+          <div class="component-side-switch component-side-switch-below" aria-label="Choose motorcycle side">
+            <button type="button" class="${activeComponentSide==="Left"?"active":""}" onclick="changeComponentSide('Left')">Left side</button>
+            <button type="button" class="${activeComponentSide==="Right"?"active":""}" onclick="changeComponentSide('Right')">Right side</button>
+          </div>
         </div>
       </div>`;
     renderComponentMarkers();
 }
 
 function getVisibleComponents() {
+    // The index is global: include matching components from both motorcycle sides.
     return manualComponents.filter(item =>
-        String(item["Image Side"]||"").toLowerCase()===activeComponentSide.toLowerCase() &&
         (activeComponentCategory==="All" || getComponentGroup(item).key===activeComponentCategory) &&
         (!componentSearch.trim() || componentSearchText(item).includes(componentSearch.trim().toLowerCase()))
     );
@@ -104,7 +104,8 @@ function renderComponentMarkers() {
     const list=document.getElementById("componentIndexList");
     if(!markers||!list)return;
     const indexed=getVisibleComponents().map(item=>({item,number:getComponentNumber(item,manualComponents.indexOf(item)),group:getComponentGroup(item)}));
-    markers.innerHTML=indexed.map(({item,number,group})=>`
+    const sideMarkers=indexed.filter(({item})=>String(item["Image Side"]||"").toLowerCase()===activeComponentSide.toLowerCase());
+    markers.innerHTML=sideMarkers.map(({item,number,group})=>`
       <button type="button" class="component-marker marker-${group.className} ${selectedComponentID==item.ID?"active":""}"
         style="left:${Number(item["X Position"])}%;top:${Number(item["Y Position"])}%;"
         data-component-id="${escapeComponentHTML(item.ID)}" title="${escapeComponentHTML(item["Component"])}"
