@@ -129,6 +129,10 @@ function selectComponent(id) {
     const item=manualComponents.find(x=>String(x.ID)===String(id));
     if(!item)return;
     selectedComponentID=String(item.ID);
+    window.trackER175Event?.("component_selected", {
+        component: String(item["Component"] || "unknown").slice(0, 100),
+        side: String(item["Image Side"] || "Left")
+    });
     const side=String(item["Image Side"]||"Left");
     if(side.toLowerCase()!==activeComponentSide.toLowerCase()){
         activeComponentSide=side;
