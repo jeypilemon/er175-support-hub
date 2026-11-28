@@ -1,0 +1,86 @@
+/* ER175 Hub privacy-conscious usage analytics (PostHog). */
+(() => {
+    const EXCLUSION_KEY = "er175AnalyticsExcluded";
+    let excluded = false;
+    try { excluded = localStorage.getItem(EXCLUSION_KEY) === "1"; } catch (_) {}
+    window.__ER175_ANALYTICS_EXCLUDED = excluded;
+
+    window.trackER175Event = function (eventName, properties = {}) {
+        if (window.__ER175_ANALYTICS_EXCLUDED || !window.posthog || typeof window.posthog.capture !== "function") return;
+        try { window.posthog.capture(eventName, properties); } catch (_) {}
+    };
+
+    function installExclusionControl() {
+        const nav = document.querySelector(".footer-legal");
+        if (!nav || document.getElementById("analyticsOptOutToggle")) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.id = "analyticsOptOutToggle";
+        button.className = "analytics-optout-button";
+        const refresh = () => {
+            button.textContent = window.__ER175_ANALYTICS_EXCLUDED
+                ? "Analytics: excluded on this browser"
+                : "Exclude this browser from analytics";
+            button.setAttribute("aria-pressed", String(window.__ER175_ANALYTICS_EXCLUDED));
+        };
+        refresh();
+        button.addEventListener("click", () => {
+            const next = !window.__ER175_ANALYTICS_EXCLUDED;
+            try {
+                if (next) localStorage.setItem(EXCLUSION_KEY, "1");
+                else localStorage.removeItem(EXCLUSION_KEY);
+            } catch (_) {}
+            window.__ER175_ANALYTICS_EXCLUDED = next;
+            if (next && window.posthog && typeof window.posthog.opt_out_capturing === "function") {
+                try { window.posthog.opt_out_capturing(); } catch (_) {}
+            }
+            refresh();
+            window.location.reload();
+        });
+        nav.appendChild(button);
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", installExclusionControl, { once: true });
+    } else {
+        installExclusionControl();
+    }
+
+    if (excluded) return;
+
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=e[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="capture identify register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep set_config opt_in_capturing opt_out_capturing has_opted_out_capturing has_opted_in_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+
+    window.posthog.init("phc_xYHM25494QYAYmZCFZE346caLAUh8TCTLhLQMwfE264o", {
+        api_host: "https://us.i.posthog.com",
+        defaults: "2026-08-30",
+        autocapture: false,
+        capture_heatmaps: false,
+        disable_session_recording: true,
+        capture_performance: true,
+        capture_pageview: true,
+        capture_pageleave: true,
+        respect_dnt: true,
+        person_profiles: "identified_only"
+    });
+})();
+
+document.addEventListener("click", event => {
+    const link = event.target.closest(".card-actions a");
+    if (!link) return;
+    const card = link.closest(".card");
+    const itemName = card && card.querySelector("h3");
+    const label = link.textContent.trim().toLowerCase();
+    const marketplace = label.includes("shopee") ? "shopee" : label.includes("lazada") ? "lazada" : label.includes("tiktok") ? "tiktok_shop" : "other";
+    window.trackER175Event?.("product_link_clicked", {
+        marketplace,
+        item_name: itemName ? itemName.textContent.trim().slice(0, 100) : "unknown"
+    });
+});
+
+document.addEventListener("change", event => {
+    if (event.target.closest(".cvt-container")) {
+        window.trackER175Event?.("cvt_setting_changed", {
+            control: event.target.name || event.target.id || event.target.tagName.toLowerCase()
+        });
+    }
+});
