@@ -5578,3 +5578,6 @@ input#search:focus-visible {
 .component-index-arrow{color:var(--muted);font-size:19px}
 .component-index-empty{grid-column:1/-1;margin:4px 0;color:var(--muted);font-size:13px}
 @media(max-width:600px){.component-toolbar-redesign{align-items:stretch}.component-toolbar-redesign .component-side-switch{align-self:flex-start}.component-guide-search{max-width:none}.component-index{padding:11px}.component-index-list{grid-template-columns:1fr}.component-legend-chip{font-size:11px;padding:6px 8px}.component-marker{width:27px;height:27px;font-size:9px}}
+
+/* Numbered component markers use a steady selected state (no pulse). */
+.component-marker,.component-marker.active{animation:none!important}
