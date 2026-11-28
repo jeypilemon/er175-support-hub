@@ -39,7 +39,7 @@
         function refreshLabel() {
             const isExcluded = window.__ER175_ANALYTICS_EXCLUDED;
             button.textContent = isExcluded
-                ? "Analytics excluded on this browser"
+                ? "Allow analytics on this browser"
                 : "Exclude this browser from analytics";
             button.setAttribute("aria-pressed", String(isExcluded));
         }
