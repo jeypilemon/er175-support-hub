@@ -6860,3 +6860,7 @@ html, body { background: var(--bg) !important; color: var(--text) !important; }
 }
 
 
+
+/* Browser-level analytics exclusion control in the footer. */
+.analytics-optout-button{border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+.analytics-optout-button:hover{opacity:.75}

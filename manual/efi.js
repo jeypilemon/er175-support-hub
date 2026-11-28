@@ -315,6 +315,8 @@ function renderEFIModal() {
 
 function openGuideImage(title, image){
 
+    window.trackER175Event?.("diagnostic_guide_opened", { guide: String(title || "unknown").slice(0, 100) });
+
     const safeImage = getSafeHttpUrl(image);
     if (!safeImage) {
         console.warn("Blocked an invalid guide image URL:", image);

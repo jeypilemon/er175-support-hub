@@ -14,6 +14,16 @@ const POPULAR_SEARCHES_REFRESH_MS = 60 * 1000;
 
 function trackSharedSearch(value) {
     const query = String(value || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (query.length >= 2) {
+        clearTimeout(window.__ER175_SEARCH_EVENT_TIMER);
+        window.__ER175_SEARCH_EVENT_TIMER = window.setTimeout(() => {
+            const tab = typeof currentTab === "string" ? currentTab : "unknown";
+            window.trackER175Event?.(tab === "aftermarket" || tab === "oem" ? "parts_search" : "site_search", {
+                tab,
+                query_length: query.length
+            });
+        }, 900);
+    }
     if (!SEARCH_ANALYTICS_ENDPOINT || query.length < 2) return;
     clearTimeout(searchTrackTimer);
     searchTrackTimer = setTimeout(() => {
