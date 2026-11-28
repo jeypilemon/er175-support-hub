@@ -239,20 +239,7 @@ function renderManual() {
 
     container.innerHTML = `
 
-    <section class="manual-download-card" aria-labelledby="manualDownloadTitle">
-        <div class="manual-download-copy">
-            <span class="manual-download-kicker">DIGITAL REFERENCE</span>
-            <h2 id="manualDownloadTitle">Looking for the E-Manual?</h2>
-            <p>Scanned document · Motorcycle owner's manual · 2025</p>
-        </div>
-        <a class="manual-download-btn"
-           href="https://drive.google.com/file/d/1xJyf7sNn1Nlo7X4r0a3X6W_R5pUabHbQ/view"
-           target="_blank" rel="noopener noreferrer">
-            <span aria-hidden="true">↓</span> Download Owner's Manual (PDF)
-        </a>
-    </section>
-
-    <div id="manualContent">
+<div id="manualContent">
 
         <div class="empty-state">
             Select a manual section
