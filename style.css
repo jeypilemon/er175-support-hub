@@ -5609,3 +5609,29 @@ input#search:focus-visible {
 
 /* Hide the owner's manual promo card throughout the Manual tab. */
 .manual-download-card { display: none !important; }
+
+
+/* Component guide: side selector sits directly beneath the motorcycle image. */
+.component-side-switch-below{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    margin:14px auto 2px;
+}
+.component-side-switch-below button{
+    min-width:112px;
+    padding:9px 16px;
+    border:1px solid var(--border);
+    border-radius:999px;
+    background:var(--card);
+    color:var(--text);
+    font:inherit;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+}
+.component-side-switch-below button.active{
+    border-color:var(--accent);
+    background:color-mix(in srgb,var(--accent) 14%,var(--card));
+}
