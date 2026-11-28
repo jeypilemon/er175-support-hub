@@ -31,9 +31,6 @@
                 else localStorage.removeItem(EXCLUSION_KEY);
             } catch (_) {}
             window.__ER175_ANALYTICS_EXCLUDED = next;
-            if (next && window.posthog && typeof window.posthog.opt_out_capturing === "function") {
-                try { window.posthog.opt_out_capturing(); } catch (_) {}
-            }
             refresh();
             window.location.reload();
         });
