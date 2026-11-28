@@ -5635,3 +5635,7 @@ input#search:focus-visible {
     border-color:var(--accent);
     background:color-mix(in srgb,var(--accent) 14%,var(--card));
 }
+
+/* Privacy control for excluding this browser from ER175 Hub analytics. */
+.analytics-optout-button{border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+.analytics-optout-button:hover{opacity:.75}
