@@ -14,7 +14,7 @@ const POPULAR_SEARCHES_REFRESH_MS = 60 * 1000;
 
 function trackSharedSearch(value) {
     const query = String(value || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-    if (!SEARCH_ANALYTICS_ENDPOINT || query.length < 2) return;
+    if (query.length >= 2 && typeof trackER175Event === "function") trackER175Event("site_search_submitted", { tab: typeof currentTab === "string" ? currentTab : "unknown", query_length: query.length });\n    if (!SEARCH_ANALYTICS_ENDPOINT || query.length < 2) return;
     clearTimeout(searchTrackTimer);
     searchTrackTimer = setTimeout(() => {
         try {
