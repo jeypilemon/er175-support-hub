@@ -62,6 +62,11 @@
         respect_dnt: true,
         person_profiles: "identified_only"
     });
+    document.addEventListener("DOMContentLoaded", () => {
+        const initialTab = typeof currentTab === "string" ? currentTab : "unknown";
+        window.trackER175Event("tab_view", { tab: initialTab, source: "initial_load" });
+        if (initialTab === "cvt") window.trackER175Event("cvt_tool_opened");
+    }, { once: true });
 })();
 
 document.addEventListener("click", event => {
