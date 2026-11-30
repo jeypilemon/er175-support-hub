@@ -72,3 +72,8 @@ body.troubleshoot-guide-open { overflow:hidden; }
 .cvt-container .cvt-tags>span{display:inline-flex;align-items:center;padding:7px 11px;border:1px solid var(--tag-border, var(--border));border-radius:999px;background:var(--tag-bg,var(--surface));color:var(--tag-color,var(--text));font-size:12px;font-weight:700}
 .cvt-container .semantic-panel-note{border-radius:12px}
 @media(max-width:600px){.cvt-container.hub-feature-panel{margin:10px;padding:14px}.section-chip{padding:7px 11px}}
+
+.tag-speed{--tag-color:#8fc5ff;--tag-bg:rgba(59,130,246,.13);--tag-border:rgba(96,165,250,.38)}
+.tag-rpm{--tag-color:#67d6c4;--tag-bg:rgba(20,184,166,.13);--tag-border:rgba(45,212,191,.38)}
+.tag-launch{--tag-color:#f6c66b;--tag-bg:rgba(245,158,11,.13);--tag-border:rgba(251,191,36,.4)}
+.tag-weight{--tag-color:#c4a5ff;--tag-bg:rgba(139,92,246,.14);--tag-border:rgba(167,139,250,.4)}
