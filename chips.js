@@ -1,6 +1,6 @@
 function getSectionTagClass(section) {
     const key = String(section || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    return ({ specs:"tag-specs", components:"tag-components", dashboard:"tag-dashboard", maintenance:"tag-maintenance", wiring:"tag-wiring", precautions:"tag-precautions", mistakes:"tag-mistakes" })[key] || "tag-neutral";
+    return ({ specs:"tag-specs", specifications:"tag-specs", components:"tag-components", dashboard:"tag-dashboard", maintenance:"tag-maintenance", wiring:"tag-wiring", precautions:"tag-precautions", mistakes:"tag-mistakes" })[key] || "tag-neutral";
 }
 
 function openManualSection(section){
