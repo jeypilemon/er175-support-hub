@@ -115,25 +115,29 @@ function openSearchResult(section){
 
     switch(section.toLowerCase()){
 
-        case "specifications":\n        case "specs":
+        case "specifications":
+        case "specs":
 
             openManualSection("specs");
 
             break;
 
-        case "components":\n        case "er component guide":
+        case "components":
+        case "er component guide":
 
             openManualSection("components");
 
             break;
 
-        case "dashboard":\n        case "digital panel":
+        case "dashboard":
+        case "digital panel":
 
             openManualSection("dashboard");
 
             break;
 
-        case "maintenance":\n        case "maintenance schedule":
+        case "maintenance":
+        case "maintenance schedule":
 
             openManualSection("maintenance");
 
@@ -157,7 +161,8 @@ function openSearchResult(section){
 
             break;
 
-        case "common mistakes":\n        case "mistakes":
+        case "common mistakes":
+        case "mistakes":
 
             openManualSection("mistakes");
 
