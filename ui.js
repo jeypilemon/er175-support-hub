@@ -16,7 +16,14 @@ function renderPartCard(part) {
     const name = escapeHTML(part["Parts Name"] || "Unnamed part");
     const rawCategory = String(part["Parts Category"] || "");
     const category = escapeHTML(rawCategory);
-    const categoryHue = [...rawCategory.toLowerCase()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 360, 0);
+    const categoryKey = rawCategory.toLowerCase();
+    // Use a restrained family palette rather than a different color for every label.
+    const categoryHue = /brake|bearing|ballrace|suspension|tire/.test(categoryKey) ? 145
+        : /cvt|belt|roller|spring|clutch|transmission/.test(categoryKey) ? 275
+        : /engine|oil|fuel|filter|seal|exhaust/.test(categoryKey) ? 35
+        : /electrical|sensor|battery|switch|light|wire/.test(categoryKey) ? 205
+        : /accessor|body|bracket|fairing|seat|peg|guard|box/.test(categoryKey) ? 330
+        : 190;
     const preview = getSafeHttpUrl(part["Preview"]);
     const spec = String(part["Spec Size"] || "").trim();
     const compatibility = String(part["Compatibility"] || "").trim();
