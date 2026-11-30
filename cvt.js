@@ -184,10 +184,10 @@ function updateCVT(){
         tags.innerHTML = `
             <span class="semantic-tag tag-cvt">🔧 CVT Setup for ${escapeHTML(result.type)}</span>
             <span class="semantic-tag tag-stress">${getStressIcon(result.stress)} ${result.stress}</span>
-            <span>🏍️Estimated Top-Speed ${result.topSpeed}</span>
-            <span>📈${result.rpm}</span>
-            <span>${getLaunchIcon(result.launch)} ${result.launch}</span>
-            <span>🏋️Best for ${result.weight}</span>
+            <span class="semantic-tag tag-speed">🏍️ Estimated Top Speed ${escapeHTML(result.topSpeed)}</span>
+            <span class="semantic-tag tag-rpm">📈 ${escapeHTML(result.rpm)}</span>
+            <span class="semantic-tag tag-launch">${getLaunchIcon(result.launch)} ${escapeHTML(result.launch)}</span>
+            <span class="semantic-tag tag-weight">🏋️ Best for ${escapeHTML(result.weight)}</span>
         `;
     }
 
