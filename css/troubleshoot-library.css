@@ -58,8 +58,8 @@ body.troubleshoot-guide-open { overflow:hidden; }
 .tag-ecu{--tag-color:#c4a5ff;--tag-bg:rgba(139,92,246,.14);--tag-border:rgba(167,139,250,.4)}
 .tag-starting{--tag-color:#a8c4e8;--tag-bg:rgba(100,116,139,.14);--tag-border:rgba(148,163,184,.35)}
 .section-chip{cursor:pointer;flex:0 0 auto;background:var(--tag-bg);color:var(--tag-color);border-color:var(--tag-border)}
-.section-chip.active{box-shadow:0 0 0 2px color-mix(in srgb,var(--tag-color) 22%,transparent);background:color-mix(in srgb,var(--tag-bg) 70%,var(--tag-color) 12%);border-color:var(--tag-color)}
-.section-chip:hover{filter:brightness(1.14)}
+.chips .section-chip.active{box-shadow:0 0 0 2px color-mix(in srgb,var(--tag-color) 22%,transparent);background:color-mix(in srgb,var(--tag-bg) 70%,var(--tag-color) 12%);border-color:var(--tag-color)}
+.chips .section-chip:hover{filter:brightness(1.14)}
 .trouble-tag{margin-top:9px;background:var(--tag-bg);color:var(--tag-color);border-color:var(--tag-border)}
 .manual-search-summary{margin:0 0 12px;color:var(--muted);font-size:13px;font-weight:700}
 .search-card{display:block;width:100%;text-align:left;color:inherit;cursor:pointer}
