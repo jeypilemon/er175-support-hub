@@ -63,7 +63,7 @@ function renderMaintenance() {
         return `
         <div class="maintenance-card">
             <div class="maintenance-card-header">
-                <span class="maintenance-category" data-cat="${cat}">${cat}</span>
+                <span class="maintenance-category semantic-tag tag-maintenance" data-cat="${escapeHTML(cat)}">${escapeHTML(cat)}</span>
                 <span class="maintenance-interval-badge">⏱️ ${interval}</span>
             </div>
             
