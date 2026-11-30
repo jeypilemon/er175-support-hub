@@ -14,7 +14,9 @@ function renderSkeleton(count = 6) {
 /** Build one parts card. Keep its class names stable for the existing CSS. */
 function renderPartCard(part) {
     const name = escapeHTML(part["Parts Name"] || "Unnamed part");
-    const category = escapeHTML(part["Parts Category"] || "");
+    const rawCategory = String(part["Parts Category"] || "");
+    const category = escapeHTML(rawCategory);
+    const categoryHue = [...rawCategory.toLowerCase()].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 360, 0);
     const preview = getSafeHttpUrl(part["Preview"]);
     const spec = String(part["Spec Size"] || "").trim();
     const compatibility = String(part["Compatibility"] || "").trim();
@@ -28,7 +30,7 @@ function renderPartCard(part) {
             ${preview ? `<img class="product-card-image" src="${escapeHTML(preview)}" data-full-image="${escapeHTML(preview)}" alt="View full image of ${name}" role="button" tabindex="0" aria-label="View full-size image of ${name}" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">` : ""}
             <div class="card-content">
                 <h3>${name}</h3>
-                <span class="category category-tag part-category-tag" data-category="${category}">${category}</span>
+                <span class="category category-tag part-category-tag" data-category="${category}" style="--tag-hue:${categoryHue};--hub-accent:hsl(${categoryHue} 75% 65%)">${category}</span>
                 ${spec ? `<div class="specs${specClass}">${escapeHTML(spec)}</div>` : ""}
                 ${compatibility ? `<div class="spec-compatibility">${escapeHTML(compatibility)}</div>` : ""}
                 <div class="card-actions">
