@@ -12,8 +12,9 @@ return;
 
 
 
-const dataset =
-window.efiData || [];
+const sourceDataset = window.efiData || [];
+const query = typeof searchQuery === "string" ? searchQuery : "";
+const dataset = sourceDataset.filter(problem => !query || normalizeText(Object.values(problem).join(" ")).includes(query));
 
 
 if(!dataset.length){
@@ -196,7 +197,7 @@ const difficulty = getEFIDifficulty(problem["Difficulty"]);
 
 return `
 
-<span class="efi-difficulty ${difficulty.class}">
+<span class="efi-difficulty semantic-tag tag-${getEFICategory(problem["Component / System"]).toLowerCase()} ${difficulty.class}">
     ${difficulty.label}
 </span>
 

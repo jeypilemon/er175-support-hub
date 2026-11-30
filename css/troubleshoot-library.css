@@ -33,3 +33,47 @@ body.troubleshoot-guide-open { overflow:hidden; }
  .troubleshoot-guide-body { padding:20px 18px 28px; }
 }
 @media(prefers-reduced-motion:reduce) { .troubleshoot-card { transition:none; } }
+
+
+/* Shared semantic tag palette — consistent with the ER Component Guide. */
+.semantic-tag,.section-chip,.trouble-tag {
+ display:inline-flex;align-items:center;width:fit-content;max-width:100%;
+ padding:5px 10px;border:1px solid var(--tag-border,rgba(255,255,255,.16));
+ border-radius:999px;background:var(--tag-bg,rgba(255,255,255,.07));
+ color:var(--tag-color,var(--text));font-size:11px;font-weight:750;line-height:1.35;
+}
+.tag-specs{--tag-color:#8fc5ff;--tag-bg:rgba(59,130,246,.13);--tag-border:rgba(96,165,250,.38)}
+.tag-components{--tag-color:#c4a5ff;--tag-bg:rgba(139,92,246,.14);--tag-border:rgba(167,139,250,.4)}
+.tag-dashboard{--tag-color:#67d6c4;--tag-bg:rgba(20,184,166,.13);--tag-border:rgba(45,212,191,.38)}
+.tag-maintenance{--tag-color:#f6c66b;--tag-bg:rgba(245,158,11,.13);--tag-border:rgba(251,191,36,.4)}
+.tag-wiring{--tag-color:#83b7ff;--tag-bg:rgba(37,99,235,.14);--tag-border:rgba(96,165,250,.4)}
+.tag-precautions{--tag-color:#7ee0a2;--tag-bg:rgba(34,197,94,.13);--tag-border:rgba(74,222,128,.38)}
+.tag-mistakes,.tag-stress,.tag-danger{--tag-color:#ff929b;--tag-bg:rgba(239,68,68,.13);--tag-border:rgba(248,113,113,.4)}
+.tag-neutral{--tag-color:#b8c2cf;--tag-bg:rgba(148,163,184,.1);--tag-border:rgba(148,163,184,.3)}
+.tag-cvt{--tag-color:#f0a5ff;--tag-bg:rgba(192,132,252,.13);--tag-border:rgba(216,180,254,.4)}
+.tag-electrical{--tag-color:#8fc5ff;--tag-bg:rgba(59,130,246,.13);--tag-border:rgba(96,165,250,.38)}
+.tag-fuel{--tag-color:#f6c66b;--tag-bg:rgba(245,158,11,.13);--tag-border:rgba(251,191,36,.4)}
+.tag-sensors{--tag-color:#67d6c4;--tag-bg:rgba(20,184,166,.13);--tag-border:rgba(45,212,191,.38)}
+.tag-mil{--tag-color:#ff929b;--tag-bg:rgba(239,68,68,.13);--tag-border:rgba(248,113,113,.4)}
+.tag-ecu{--tag-color:#c4a5ff;--tag-bg:rgba(139,92,246,.14);--tag-border:rgba(167,139,250,.4)}
+.tag-starting{--tag-color:#a8c4e8;--tag-bg:rgba(100,116,139,.14);--tag-border:rgba(148,163,184,.35)}
+.section-chip{cursor:pointer;flex:0 0 auto;background:var(--tag-bg);color:var(--tag-color);border-color:var(--tag-border)}
+.chips .section-chip.active{box-shadow:0 0 0 2px color-mix(in srgb,var(--tag-color) 22%,transparent);background:color-mix(in srgb,var(--tag-bg) 70%,var(--tag-color) 12%);border-color:var(--tag-color)}
+.chips .section-chip:hover{filter:brightness(1.14)}
+.trouble-tag{margin-top:9px;background:var(--tag-bg);color:var(--tag-color);border-color:var(--tag-border)}
+.manual-search-summary{margin:0 0 12px;color:var(--muted);font-size:13px;font-weight:700}
+.search-card{display:block;width:100%;text-align:left;color:inherit;cursor:pointer}
+.search-card .search-section{display:inline-flex;margin-bottom:8px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800}
+.part-category-tag{--tag-hue:205;--tag-color:hsl(var(--tag-hue) 78% 76%);--tag-bg:hsl(var(--tag-hue) 65% 45% / .15);--tag-border:hsl(var(--tag-hue) 75% 65% / .38)}
+.cvt-container.hub-feature-panel{max-width:1080px;border-color:var(--border);box-shadow:0 14px 38px rgba(0,0,0,.22)}
+.cvt-container .hub-control-panel,.cvt-container .hub-result-panel{border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.cvt-container .cvt-controls label{color:var(--muted)}
+.cvt-container .cvt-tags{display:flex;flex-wrap:wrap;gap:8px}
+.cvt-container .cvt-tags>span{display:inline-flex;align-items:center;padding:7px 11px;border:1px solid var(--tag-border, var(--border));border-radius:999px;background:var(--tag-bg,var(--surface));color:var(--tag-color,var(--text));font-size:12px;font-weight:700}
+.cvt-container .semantic-panel-note{border-radius:12px}
+@media(max-width:600px){.cvt-container.hub-feature-panel{margin:10px;padding:14px}.section-chip{padding:7px 11px}}
+
+.tag-speed{--tag-color:#8fc5ff;--tag-bg:rgba(59,130,246,.13);--tag-border:rgba(96,165,250,.38)}
+.tag-rpm{--tag-color:#67d6c4;--tag-bg:rgba(20,184,166,.13);--tag-border:rgba(45,212,191,.38)}
+.tag-launch{--tag-color:#f6c66b;--tag-bg:rgba(245,158,11,.13);--tag-border:rgba(251,191,36,.4)}
+.tag-weight{--tag-color:#c4a5ff;--tag-bg:rgba(139,92,246,.14);--tag-border:rgba(167,139,250,.4)}

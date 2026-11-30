@@ -1,3 +1,8 @@
+function getSectionTagClass(section) {
+    const key = String(section || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return ({ specs:"tag-specs", specifications:"tag-specs", components:"tag-components", dashboard:"tag-dashboard", maintenance:"tag-maintenance", wiring:"tag-wiring", precautions:"tag-precautions", mistakes:"tag-mistakes" })[key] || "tag-neutral";
+}
+
 function openManualSection(section){
 
     window.trackER175Event?.("manual_section_view", { section: String(section || "unknown") });
@@ -162,7 +167,7 @@ const sections = [
 chips.innerHTML = sections.map(item=>`
 
 <button 
-class="${currentCategory === item[0] ? "active" : ""}"
+class="section-chip ${getSectionTagClass(item[0])} ${currentCategory === item[0] ? "active" : ""}"
 onclick="openManualSection('${item[0]}')">
 
 ${item[1]}

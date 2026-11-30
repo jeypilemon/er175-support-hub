@@ -76,7 +76,7 @@ function renderPrecautions() {
         return `
         <div class="precaution-card ${negative ? "danger" : "success"}">
             <div class="precaution-header">
-                <span class="precaution-category">${category}</span>
+                <span class="precaution-category semantic-tag tag-precautions">${escapeHTML(category)}</span>
                 <span class="precaution-badge">
                     ${negative ? "🚫 Avoid" : "✅ Recommended"}
                 </span>

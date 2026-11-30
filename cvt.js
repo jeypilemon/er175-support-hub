@@ -18,12 +18,12 @@ function renderCVT(){
     if(!container) return;
 
     container.innerHTML = `
-        <div class="cvt-container">
+        <div class="cvt-container hub-feature-panel">
             <h2>⚙️ Motorstar ER175 Fi CVT Tuner</h2>
             <p class="cvt-sub">Compare CVT setups for acceleration, speed and riding style.</p>
-            <div class="cvt-disclaimer cvt-disclaimer-top">⚠️ Simulation only: Actual results may vary depending on rider weight, road condition, engine condition, tire size, fuel quality, CVT wear, parts combination, and installation accuracy.</div>
+            <div class="cvt-disclaimer cvt-disclaimer-top semantic-panel-note">⚠️ Simulation only: Actual results may vary depending on rider weight, road condition, engine condition, tire size, fuel quality, CVT wear, parts combination, and installation accuracy.</div>
 
-            <div class="cvt-controls">
+            <div class="cvt-controls hub-control-panel">
                 <div>
                     <label>Roller Weight</label>
                     <select id="rollerSelect" onchange="updateCVT()">
@@ -49,7 +49,7 @@ function renderCVT(){
             <div class="cvt-results-grid">
                 <div id="cvtResult" class="cvt-result"></div>
                 
-                <div class="cvt-score-card">
+                <div class="cvt-score-card hub-result-panel">
                     <h3>Performance Dynamics</h3>
                     
                     <div class="score-box">
@@ -182,12 +182,12 @@ function updateCVT(){
     let tags = document.getElementById("cvtTags");
     if(tags){
         tags.innerHTML = `
-            <span>🔧CVT Setup for  ${result.type}</span>
-            <span>${getStressIcon(result.stress)} ${result.stress}</span>
-            <span>🏍️Estimated Top-Speed ${result.topSpeed}</span>
-            <span>📈${result.rpm}</span>
-            <span>${getLaunchIcon(result.launch)} ${result.launch}</span>
-            <span>🏋️Best for ${result.weight}</span>
+            <span class="semantic-tag tag-cvt">🔧 CVT Setup for ${escapeHTML(result.type)}</span>
+            <span class="semantic-tag tag-stress">${getStressIcon(result.stress)} ${result.stress}</span>
+            <span class="semantic-tag tag-speed">🏍️ Estimated Top Speed ${escapeHTML(result.topSpeed)}</span>
+            <span class="semantic-tag tag-rpm">📈 ${escapeHTML(result.rpm)}</span>
+            <span class="semantic-tag tag-launch">${getLaunchIcon(result.launch)} ${escapeHTML(result.launch)}</span>
+            <span class="semantic-tag tag-weight">🏋️ Best for ${escapeHTML(result.weight)}</span>
         `;
     }
 
