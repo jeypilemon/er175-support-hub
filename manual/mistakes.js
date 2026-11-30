@@ -63,7 +63,7 @@ function renderMistakes() {
         <div class="mistake-card">
             <!-- Header Container -->
             <div class="mistake-header">
-                <span class="mistake-category">${category}</span>
+                <span class="mistake-category semantic-tag tag-mistakes">${escapeHTML(category)}</span>
                 <span class="mistake-badge">⚠️ Risk Warning</span>
             </div>
             
