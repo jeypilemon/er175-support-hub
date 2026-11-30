@@ -202,7 +202,7 @@ function renderTroubleshootCards() {
 
 
 
-    container.innerHTML = filtered.map(renderTroubleshootCard).join("");
+    container.innerHTML = `<div class="troubleshoot-library">${filtered.map(renderTroubleshootCard).join("")}</div>`;
 
     updateTabUI();
 
