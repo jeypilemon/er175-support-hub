@@ -12,8 +12,9 @@ return;
 
 
 
-const dataset =
-window.efiData || [];
+const sourceDataset = window.efiData || [];
+const query = typeof searchQuery === "string" ? searchQuery : "";
+const dataset = sourceDataset.filter(problem => !query || normalizeText(Object.values(problem).join(" ")).includes(query));
 
 
 if(!dataset.length){
