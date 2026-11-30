@@ -42,28 +42,29 @@ function renderPartCard(part) {
     `;
 }
 
-/** Build a troubleshooting card while preserving the existing expand behavior. */
-function renderTroubleshootCard(item, index) {
-    const id = `trouble-${index}`;
-    const issue = escapeHTML(item["Known Issue"] || "Untitled issue");
+/** Compact DIY guide card. Full content is presented in the shared detail modal. */
+function renderTroubleshootCard(item) {
+    const index = troubleshootData.indexOf(item);
+    const issue = escapeHTML(item["Known Issue"] || "Untitled guide");
     const tags = escapeHTML(item["Tags"] || "General");
+    const rawSummary = String(item["Possible Solution"] || "")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/https?:\/\/\S+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const summary = escapeHTML(rawSummary.length > 150 ? rawSummary.slice(0, 147).trimEnd() + "…" : rawSummary);
 
     return `
-        <div class="troubleshoot-card">
-            <div class="troubleshoot-top" onclick="toggleCard('${id}')">
-                <div class="trouble-title-area">
-                    <h3>${issue}</h3>
+        <button class="troubleshoot-card" type="button" data-guide-index="${index}" aria-label="Open guide: ${issue}">
+            <span class="troubleshoot-card-main">
+                <span class="trouble-title-area">
+                    <span class="troubleshoot-card-title">${issue}</span>
                     <span class="trouble-tag">${tags}</span>
-                </div>
-                <div class="trouble-arrow">▼</div>
-            </div>
-            <div class="troubleshoot-content" id="${id}">
-                <div class="solution-box">
-                    <div class="solution-title">🔧 Possible Solution</div>
-                    <div class="solution-text">${linkifySolution(item["Possible Solution"] || "")}</div>
-                </div>
-            </div>
-        </div>
+                </span>
+                ${summary ? `<span class="troubleshoot-card-summary">${summary}</span>` : ""}
+            </span>
+            <span class="troubleshoot-card-action">View guide <span aria-hidden="true">→</span></span>
+        </button>
     `;
 }
 
@@ -201,7 +202,7 @@ function renderTroubleshootCards() {
 
 
 
-    container.innerHTML = filtered.map(renderTroubleshootCard).join("");
+    container.innerHTML = `<div class="troubleshoot-library">${filtered.map(renderTroubleshootCard).join("")}</div>`;
 
     updateTabUI();
 
