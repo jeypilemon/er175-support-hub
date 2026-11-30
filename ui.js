@@ -28,7 +28,7 @@ function renderPartCard(part) {
             ${preview ? `<img class="product-card-image" src="${escapeHTML(preview)}" data-full-image="${escapeHTML(preview)}" alt="View full image of ${name}" role="button" tabindex="0" aria-label="View full-size image of ${name}" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">` : ""}
             <div class="card-content">
                 <h3>${name}</h3>
-                <span class="category category-tag">${category}</span>
+                <span class="category category-tag part-category-tag" data-category="${category}">${category}</span>
                 ${spec ? `<div class="specs${specClass}">${escapeHTML(spec)}</div>` : ""}
                 ${compatibility ? `<div class="spec-compatibility">${escapeHTML(compatibility)}</div>` : ""}
                 <div class="card-actions">
@@ -59,7 +59,7 @@ function renderTroubleshootCard(item) {
             <span class="troubleshoot-card-main">
                 <span class="trouble-title-area">
                     <span class="troubleshoot-card-title">${issue}</span>
-                    <span class="trouble-tag">${tags}</span>
+                    <span class="trouble-tag semantic-tag ${getSectionTagClass(tags.split(",")[0].trim())}">${tags}</span>
                 </span>
                 ${summary ? `<span class="troubleshoot-card-summary">${summary}</span>` : ""}
             </span>
