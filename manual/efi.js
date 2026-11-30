@@ -196,7 +196,7 @@ const difficulty = getEFIDifficulty(problem["Difficulty"]);
 
 return `
 
-<span class="efi-difficulty ${difficulty.class}">
+<span class="efi-difficulty semantic-tag tag-${getEFICategory(problem["Component / System"]).toLowerCase()} ${difficulty.class}">
     ${difficulty.label}
 </span>
 
