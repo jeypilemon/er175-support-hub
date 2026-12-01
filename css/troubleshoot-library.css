@@ -77,3 +77,10 @@ body.troubleshoot-guide-open { overflow:hidden; }
 .tag-rpm{--tag-color:#67d6c4;--tag-bg:rgba(20,184,166,.13);--tag-border:rgba(45,212,191,.38)}
 .tag-launch{--tag-color:#f6c66b;--tag-bg:rgba(245,158,11,.13);--tag-border:rgba(251,191,36,.4)}
 .tag-weight{--tag-color:#c4a5ff;--tag-bg:rgba(139,92,246,.14);--tag-border:rgba(167,139,250,.4)}
+
+/* Keep the shared YouTube viewer above the DIY guide detail dialog.
+   The guide dialog uses z-index:12000; the legacy shared modal was
+   lowered by a later global refinement rule, causing it to appear behind. */
+#linkModal {
+    z-index: 13000 !important;
+}
