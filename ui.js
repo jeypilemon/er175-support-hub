@@ -211,6 +211,8 @@ function renderTroubleshootCards() {
 
 
 
+    // Keep navigation scoped to the currently filtered and sorted guide list.
+    window.__ER175_VISIBLE_GUIDE_INDICES = filtered.map(item => troubleshootData.indexOf(item));
     container.innerHTML = `<div class="troubleshoot-library">${filtered.map(renderTroubleshootCard).join("")}</div>`;
 
     updateTabUI();
@@ -557,6 +559,7 @@ function updateGlobalControls(){
 
 function setCategory(cat) {
     currentCategory = cat;
+    if (typeof window.trackER175Event === "function") window.trackER175Event("category_filter_selected", { tab: currentTab, category: String(cat || "All").slice(0, 60) });
     renderChips();
     render();
 }
