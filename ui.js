@@ -27,6 +27,7 @@ function renderPartCard(part) {
     const preview = getSafeHttpUrl(part["Preview"]);
     const spec = String(part["Spec Size"] || "").trim();
     const compatibility = String(part["Compatibility"] || "").trim();
+    const modificationNotes = String(part["Notes"] || "").trim();
     const shopee = getSafeHttpUrl(part["Shopee"]);
     const lazada = getSafeHttpUrl(part["Lazada"]);
     const tiktok = getSafeHttpUrl(part["Tiktok Shop"]);
@@ -40,6 +41,7 @@ function renderPartCard(part) {
                 <span class="category category-tag part-category-tag" data-category="${category}" style="--tag-hue:${categoryHue};--hub-accent:hsl(${categoryHue} 75% 65%)">${category}</span>
                 ${spec ? `<div class="specs${specClass}">${escapeHTML(spec)}</div>` : ""}
                 ${compatibility ? `<div class="spec-compatibility">${escapeHTML(compatibility)}</div>` : ""}
+                ${modificationNotes ? `<div class="spec-modification-notes">${escapeHTML(modificationNotes)}</div>` : ""}
                 <div class="card-actions">
                     ${shopee ? `<a class="button button-shopee" href="${escapeHTML(shopee)}" target="_blank" rel="noopener noreferrer">Buy in Shopee</a>` : ""}
                     ${lazada ? `<a class="button button-lazada" href="${escapeHTML(lazada)}" target="_blank" rel="noopener noreferrer">Buy in Lazada</a>` : ""}
