@@ -140,7 +140,7 @@ function getAllSearchTerms(){
     item["Parts Category"],
     item["Brand"],
     item["Compatibility"],
-    item["Modification Notes"],
+    item["Notes"],
 
             ];
 
