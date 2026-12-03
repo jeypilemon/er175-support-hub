@@ -27,7 +27,7 @@ function renderPartCard(part) {
     const preview = getSafeHttpUrl(part["Preview"]);
     const spec = String(part["Spec Size"] || "").trim();
     const compatibility = String(part["Compatibility"] || "").trim();
-    const modificationNotes = String(part["Modification Notes"] || "").trim();
+    const modificationNotes = String(part["Notes"] || "").trim();
     const shopee = getSafeHttpUrl(part["Shopee"]);
     const lazada = getSafeHttpUrl(part["Lazada"]);
     const tiktok = getSafeHttpUrl(part["Tiktok Shop"]);
