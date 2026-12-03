@@ -4421,7 +4421,7 @@ EFI MODAL IMAGE - COMPACT
 }
 
 .spec-modification-notes::before{
-    content:"Modification note";
+    content:"Notes";
     display:block;
     margin-bottom:3px;
     color:var(--accent);
