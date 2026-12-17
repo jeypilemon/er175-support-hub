@@ -4,6 +4,8 @@
     const SETTINGS_KEY = "er175FuelSettings:v1";
     let editingId = null;
     let pendingCSV = null;
+    let fuelHistoryPage = 1;
+    const FUEL_PAGE_SIZE = 10;
 
     const readLogs = () => {
         try {
@@ -170,6 +172,7 @@
     function toggleFullTank(id) {
         const logs=readLogs(), index=logs.findIndex(x=>x.id===id);
         if(index<0)return;
+        if (logs[index].fullTank && !confirm("Are you sure you want to unmark this refill as Full tank? Fuel economy calculations may change.")) return;
         logs[index]={...logs[index],fullTank:!logs[index].fullTank};
         try { saveLogs(logs); render(); }
         catch (_) { alert("Could not update this fuel record. Check available browser storage."); }
@@ -205,16 +208,24 @@
             return;
         }
         const intervalByEnd=new Map(spans.map(x=>[x.to.id,x]));
-        host.innerHTML='<div class="fuel-history-list">'+logs.slice().reverse().map(entry=>{
-            const span=intervalByEnd.get(entry.id);
-            return `<article class="fuel-log-row">
+        const totalPages=Math.max(1,Math.ceil(logs.length/FUEL_PAGE_SIZE));
+        fuelHistoryPage=Math.min(Math.max(1,fuelHistoryPage),totalPages);
+        const pageLogs=logs.slice().reverse().slice((fuelHistoryPage-1)*FUEL_PAGE_SIZE,fuelHistoryPage*FUEL_PAGE_SIZE);
+        const allFull=logs.length>0 && logs.every(entry=>entry.fullTank);
+        host.innerHTML=`
+            <div class="fuel-bulk-toolbar"><label><input type="checkbox" id="fuelSelectAll" ${allFull?"checked":""}> Select all records</label><button type="button" class="fuel-btn fuel-btn-primary" id="fuelMarkSelected" ${allFull?"disabled":""}>Mark selected as full tank</button><span>${logs.filter(entry=>entry.fullTank).length} of ${logs.length} marked full</span></div>
+            <div class="fuel-history-list">${pageLogs.map(entry=>{
+                const span=intervalByEnd.get(entry.id);
+                return `<article class="fuel-log-row"><div class="fuel-log-select"><input type="checkbox" data-fuel-select="${escapeHTML(entry.id)}" aria-label="Select refill from ${dateLabel(entry.date)}" ${entry.fullTank?"checked":""}></div>
                 <div class="fuel-log-main"><div class="fuel-log-title"><strong>${dateLabel(entry.date)}</strong><span class="fuel-tank-tag ${entry.fullTank?"is-full":""}">${entry.fullTank?"Full tank":"Partial fill"}</span></div>
-                <div class="fuel-log-meta"><span>${num(entry.odometer).toLocaleString("en-PH")} km</span><span>${num(entry.liters).toFixed(2)} L</span><span>${money(entry.pricePerLiter)}/L</span><span>${money(entry.totalCost)}</span></div>
-                ${entry.notes?`<p>${escapeHTML(entry.notes)}</p>`:""}
-                ${span?`<div class="fuel-interval-result"><strong>${span.kmL.toFixed(2)} km/L</strong><span>${span.distance.toLocaleString("en-PH")} km over ${span.liters.toFixed(2)} L · ${money(span.cost/span.distance)}/km</span></div>`:""}
-                </div><div class="fuel-row-actions"><button type="button" data-fuel-toggle-full="${escapeHTML(entry.id)}">${entry.fullTank?"Unmark full":"Mark full tank"}</button><button type="button" data-fuel-edit="${escapeHTML(entry.id)}">Edit</button><button type="button" data-fuel-delete="${escapeHTML(entry.id)}">Delete</button></div>
-            </article>`;
-        }).join("")+'</div>';
+                <div class="fuel-log-meta"><span>${num(entry.odometer).toLocaleString("en-PH")} km</span><span>${num(entry.liters).toFixed(2)} L</span><span>${money(entry.pricePerLiter)}/L</span><span>${money(entry.totalCost)}</span></div>${entry.notes?`<p>${escapeHTML(entry.notes)}</p>`:""}${span?`<div class="fuel-interval-result"><strong>${span.kmL.toFixed(2)} km/L</strong><span>${span.distance.toLocaleString("en-PH")} km over ${span.liters.toFixed(2)} L · ${money(span.cost/span.distance)}/km</span></div>`:""}
+                </div><div class="fuel-row-actions"><button type="button" data-fuel-toggle-full="${escapeHTML(entry.id)}">${entry.fullTank?"Unmark full":"Mark full tank"}</button><button type="button" data-fuel-edit="${escapeHTML(entry.id)}">Edit</button><button type="button" data-fuel-delete="${escapeHTML(entry.id)}">Delete</button></div></article>`;
+            }).join("")}</div>
+            ${totalPages>1?`<div class="fuel-pagination"><button type="button" data-fuel-page="${fuelHistoryPage-1}" ${fuelHistoryPage===1?"disabled":""}>← Previous</button><span>Page ${fuelHistoryPage} of ${totalPages} · ${logs.length} records</span><button type="button" data-fuel-page="${fuelHistoryPage+1}" ${fuelHistoryPage===totalPages?"disabled":""}>Next →</button></div>`:`<div class="fuel-pagination"><span>Showing all ${logs.length} records</span></div>`}
+        `;
+        host.querySelector("#fuelSelectAll")?.addEventListener("change",event=>{const checked=event.target.checked;host.querySelectorAll("[data-fuel-select]").forEach(input=>input.checked=checked);});
+        host.querySelector("#fuelMarkSelected")?.addEventListener("click",()=>{const selected=[...host.querySelectorAll("[data-fuel-select]:checked")].map(input=>input.dataset.fuelSelect);if(!selected.length){alert("Select at least one refill first.");return;}const selectedSet=new Set(selected);try{saveLogs(readLogs().map(entry=>selectedSet.has(entry.id)?{...entry,fullTank:true}:entry));render();}catch(_){alert("Could not update selected fuel records. Check available browser storage.");}});
+        host.querySelectorAll("[data-fuel-page]").forEach(button=>button.addEventListener("click",()=>{fuelHistoryPage=Number(button.dataset.fuelPage)||1;render();document.getElementById("fuelHistory")?.scrollIntoView({behavior:"smooth",block:"start"});}));
     }
 
     function quickCalculate(event) {
