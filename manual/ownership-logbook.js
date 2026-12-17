@@ -95,7 +95,7 @@ async function renderOwnershipLogbook() {
                 <input type="file" id="ownerImportFile" accept=".json,application/json" hidden>
             </div>
         </section>
-        <div class="owner-log-privacy"><strong>Private by default.</strong> Entries are stored locally on this device/browser. Export a backup before clearing browser data, changing devices, or formatting your phone.</div>
+        <div class="owner-log-privacy"><strong>Private by default.</strong> Entries are stored only in this browser on this device. Clearing this site’s browser data/storage (including site data, IndexedDB, or local website data), resetting/uninstalling the browser, or changing devices can delete these records. Export a backup before doing any of those things.</div>
         <div id="ownerEntryFormHost"></div>
         <div id="ownerLogResults" aria-live="polite"><div class="empty-state">Loading your logbook…</div></div>
         <p class="new-owner-footnote">Backup files contain the entries you export. Keep them somewhere safe, such as your own Google Drive or device storage. This preview stores text records only; photo attachments are not included.</p>
