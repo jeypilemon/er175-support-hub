@@ -109,7 +109,7 @@ function renderMaintenanceTracker() {
         <div class="owner-subtabs tracker-tabs" role="tablist" aria-label="Maintenance tracker sections">
             <button type="button" class="owner-subtab ${view === "overview" ? "active" : ""}" data-tracker-view="overview" role="tab" aria-selected="${view === "overview"}">Overview</button>
             <button type="button" class="owner-subtab ${view === "schedule" ? "active" : ""}" data-tracker-view="schedule" role="tab" aria-selected="${view === "schedule"}">Service Schedule</button>
-            <button type="button" class="owner-subtab ${view === "history" ? "active" : ""}" data-tracker-view="history" role="tab" aria-selected="${view === "history"}">Maintenance History</button>
+            <button type="button" class="owner-subtab ${view === "history" ? "active" : ""}" data-tracker-view="history" role="tab" aria-selected="${view === "history"}">History &amp; Modifications</button>
         </div>
         <div id="trackerViewPanel" class="tracker-view-panel"><div class="empty-state">Loading tracker…</div></div>
         <p class="new-owner-footnote">Service intervals are intentionally editable and blank by default. Set them using the official owner's manual or dealer guidance for your motorcycle and riding conditions. This tool does not replace scheduled inspections or professional advice.</p>
@@ -159,10 +159,19 @@ function er175ScheduleStatus(item, entries, currentOdo) {
     return { label: kmDue || dateDue ? "Due / overdue" : "Next due " + labels.join(" · "), state: kmDue || dateDue ? "due" : "ok", last: match, dueKm, dueDate };
 }
 
+function er175GetRecordType(entry) {
+    if (entry.recordType) return entry.recordType;
+    if (String(entry.category || "").toLowerCase() === "modifications") return "Modification";
+    if (entry.type === "Repaired") return "Repair";
+    if (entry.type === "Replaced") return "Replacement";
+    if (entry.type === "Installed" || entry.type === "Adjusted") return "Modification";
+    return "Maintenance";
+}
+
 function renderER175Overview(host, entries) {
     const currentOdo = getER175CurrentOdometer();
     const schedule = getER175Schedule();
-    const maintenance = entries.filter(e => (e.recordType || "Maintenance") === "Maintenance");
+    const maintenance = entries.filter(e => ["Maintenance", "Inspection"].includes(er175GetRecordType(e)));
     const totalCost = entries.reduce((sum,e) => sum + (Number(e.cost) || 0), 0);
     const statuses = schedule.map(item => ({ item, status: er175ScheduleStatus(item, maintenance, currentOdo) }));
     const due = statuses.filter(x => x.status.state === "due");
@@ -206,7 +215,7 @@ function renderER175ScheduleView(host, entries) {
             <div class="tracker-section-heading"><div><h3>Service intervals</h3><p>Set intervals based on the official owner's manual, dealer schedule, or your mechanic's recommendation. Blank values are not assumed.</p></div></div>
             <div class="tracker-schedule-list">
                 ${schedule.map(item => {
-                    const status = er175ScheduleStatus(item, entries.filter(e => (e.recordType || "Maintenance") === "Maintenance"), currentOdo);
+                    const status = er175ScheduleStatus(item, entries.filter(e => ["Maintenance", "Inspection"].includes(er175GetRecordType(e))), currentOdo);
                     return `<form class="tracker-schedule-row" data-schedule-id="${escapeHTML(item.id)}">
                         <label class="tracker-schedule-name">${escapeHTML(item.name)}${item.custom ? '<small>Custom item</small>' : ''}</label>
                         <label>Every km<input name="intervalKm" type="number" min="1" step="1" placeholder="e.g. 2000" value="${escapeHTML(item.intervalKm || "")}"></label>
@@ -259,10 +268,10 @@ async function renderER175HistoryView(host, entries) {
     filtered.sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.updatedAt || 0) - (a.updatedAt || 0));
     host.innerHTML = `
         <section class="tracker-panel-card">
-            <div class="tracker-section-heading"><div><h3>Maintenance history</h3><p>Completed services and your motorcycle's repair, replacement, and modification history.</p></div><button class="new-owner-action owner-primary" type="button" id="trackerAddHistory">＋ Add Record</button></div>
+            <div class="tracker-section-heading"><div><h3>Maintenance history &amp; modifications</h3><p>Completed services, repairs, replacements, upgrades, and other changes to your motorcycle.</p></div><button class="new-owner-action owner-primary" type="button" id="trackerAddHistory">＋ Add Record</button></div>
             ${filtered.length ? `<div class="owner-log-summary"><strong>${filtered.length} of ${entries.length} records</strong><span>Newest first</span></div><div class="owner-log-list">${filtered.map(entry => `
                 <article class="owner-log-card">
-                    <div class="owner-log-card-top"><span class="owner-log-category">${escapeHTML(entry.recordType || "Maintenance")} · ${escapeHTML(entry.category || "General")}</span><span class="owner-log-date">${escapeHTML(er175FormatDate(entry.date))}</span></div>
+                    <div class="owner-log-card-top"><span class="owner-log-category">${escapeHTML(er175GetRecordType(entry))} · ${escapeHTML(entry.category || "General")}</span><span class="owner-log-date">${escapeHTML(er175FormatDate(entry.date))}</span></div>
                     <h3>${escapeHTML(entry.activity || "Untitled record")}</h3>
                     <div class="owner-log-meta">
                         ${entry.odometer !== "" && entry.odometer != null ? `<span>Odometer: ${Number(entry.odometer).toLocaleString()} km</span>` : ""}
