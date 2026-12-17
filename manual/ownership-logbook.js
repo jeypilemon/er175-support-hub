@@ -266,38 +266,31 @@ async function renderER175HistoryView(host, entries) {
     const query = String(searchQuery || "").trim().toLowerCase();
     const filtered = entries.filter(entry => !query || [entry.date, entry.odometer, entry.recordType, entry.category, entry.activity, entry.serviceItem, entry.parts, entry.details].join(" ").toLowerCase().includes(query));
     filtered.sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.updatedAt || 0) - (a.updatedAt || 0));
+    const pageSize = 10;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    maintenanceHistoryPage = Math.min(Math.max(1, maintenanceHistoryPage || 1), totalPages);
+    const pageEntries = filtered.slice((maintenanceHistoryPage - 1) * pageSize, maintenanceHistoryPage * pageSize);
     host.innerHTML = `
         <section class="tracker-panel-card">
             <div class="tracker-section-heading"><div><h3>Maintenance history &amp; modifications</h3><p>Completed services, repairs, replacements, upgrades, and other changes to your motorcycle.</p></div><div class="tracker-history-actions"><button class="new-owner-action" type="button" id="trackerImportCSV">↑ Import CSV</button><input type="file" id="trackerImportCSVFile" accept=".csv,text/csv" hidden><button class="new-owner-action owner-primary" type="button" id="trackerAddHistory">＋ Add Record</button></div></div><div id="trackerCSVImportPanel" class="tracker-csv-import" hidden></div>
-            ${filtered.length ? `<div class="owner-log-summary"><strong>${filtered.length} of ${entries.length} records</strong><span>Newest first</span></div><div class="owner-log-list">${filtered.map(entry => `
+            ${filtered.length ? `<div class="owner-log-summary"><strong>${filtered.length} of ${entries.length} records</strong><span>Newest first</span></div><div class="owner-log-list">${pageEntries.map(entry => `
                 <article class="owner-log-card">
                     <div class="owner-log-card-top"><span class="owner-log-category">${escapeHTML(er175GetRecordType(entry))} · ${escapeHTML(entry.category || "General")}</span><span class="owner-log-date">${escapeHTML(er175FormatDate(entry.date))}</span></div>
                     <h3>${escapeHTML(entry.activity || "Untitled record")}</h3>
-                    <div class="owner-log-meta">
-                        ${entry.odometer !== "" && entry.odometer != null ? `<span>Odometer: ${Number(entry.odometer).toLocaleString()} km</span>` : ""}
-                        ${entry.serviceItem ? `<span>Schedule: ${escapeHTML(entry.serviceItem)}</span>` : ""}
-                        ${entry.cost ? `<span>Cost: ${escapeHTML(er175Money(entry.cost))}</span>` : ""}
-                        ${entry.type ? `<span>${escapeHTML(entry.type)}</span>` : ""}
-                    </div>
-                    ${entry.parts ? `<p><strong>Parts used:</strong> ${escapeHTML(entry.parts)}</p>` : ""}
-                    ${entry.details ? `<p>${escapeHTML(entry.details)}</p>` : ""}
+                    <div class="owner-log-meta">${entry.odometer !== "" && entry.odometer != null ? `<span>Odometer: ${Number(entry.odometer).toLocaleString()} km</span>` : ""}${entry.serviceItem ? `<span>Schedule: ${escapeHTML(entry.serviceItem)}</span>` : ""}${entry.cost ? `<span>Cost: ${escapeHTML(er175Money(entry.cost))}</span>` : ""}${entry.type ? `<span>${escapeHTML(entry.type)}</span>` : ""}</div>
+                    ${entry.parts ? `<p><strong>Parts used:</strong> ${escapeHTML(entry.parts)}</p>` : ""}${entry.details ? `<p>${escapeHTML(entry.details)}</p>` : ""}
                     <div class="owner-log-card-actions"><button type="button" data-edit-record="${escapeHTML(entry.id)}">Edit</button><button type="button" data-delete-record="${escapeHTML(entry.id)}">Delete</button></div>
-                </article>`).join("")}</div>` : '<div class="owner-log-empty"><div class="owner-log-empty-icon">＋</div><h3>No records yet</h3><p>Record your first oil change, inspection, repair, replacement, or modification.</p><button class="new-owner-action owner-primary" type="button" id="trackerFirstRecord">＋ Add First Record</button></div>'}
+                </article>`).join("")}</div><div class="tracker-pagination"><button type="button" id="trackerHistoryPrev" ${maintenanceHistoryPage===1?"disabled":""}>← Previous</button><span>Page ${maintenanceHistoryPage} of ${totalPages} · ${filtered.length} records</span><button type="button" id="trackerHistoryNext" ${maintenanceHistoryPage===totalPages?"disabled":""}>Next →</button></div>` : '<div class="owner-log-empty"><div class="owner-log-empty-icon">＋</div><h3>No records yet</h3><p>Record your first oil change, inspection, repair, replacement, or modification.</p><button class="new-owner-action owner-primary" type="button" id="trackerFirstRecord">＋ Add First Record</button></div>'}
         </section>
     `;
     document.getElementById("trackerAddHistory")?.addEventListener("click", () => renderER175MaintenanceForm());
     document.getElementById("trackerImportCSV")?.addEventListener("click", () => document.getElementById("trackerImportCSVFile")?.click());
     document.getElementById("trackerImportCSVFile")?.addEventListener("change", handleER175ServiceCSV);
     document.getElementById("trackerFirstRecord")?.addEventListener("click", () => renderER175MaintenanceForm());
-    host.querySelectorAll("[data-edit-record]").forEach(button => button.addEventListener("click", () => {
-        const entry = filtered.find(item => item.id === button.dataset.editRecord);
-        if (entry) renderER175MaintenanceForm(entry);
-    }));
-    host.querySelectorAll("[data-delete-record]").forEach(button => button.addEventListener("click", async () => {
-        if (!confirm("Delete this history record? This cannot be undone.")) return;
-        try { await deleteER175LogbookEntry(button.dataset.deleteRecord); renderER175TrackerView("history"); }
-        catch (error) { alert(error.message || "Could not delete record."); }
-    }));
+    document.getElementById("trackerHistoryPrev")?.addEventListener("click", () => { maintenanceHistoryPage--; renderER175TrackerView("history"); });
+    document.getElementById("trackerHistoryNext")?.addEventListener("click", () => { maintenanceHistoryPage++; renderER175TrackerView("history"); });
+    host.querySelectorAll("[data-edit-record]").forEach(button => button.addEventListener("click", () => { const entry = filtered.find(item => item.id === button.dataset.editRecord); if (entry) renderER175MaintenanceForm(entry); }));
+    host.querySelectorAll("[data-delete-record]").forEach(button => button.addEventListener("click", async () => { if (!confirm("Delete this history record? This cannot be undone.")) return; try { await deleteER175LogbookEntry(button.dataset.deleteRecord); renderER175TrackerView("history"); } catch (error) { alert(error.message || "Could not delete record."); } }));
 }
 
 function renderER175MaintenanceForm(existing = null) {
