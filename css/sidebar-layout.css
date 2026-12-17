@@ -55,3 +55,9 @@
  .er175-nav-item{padding:8px;font-size:10px}
  .er175-nav-icon{width:15px;flex-basis:15px;font-size:14px}
 }
+
+/* Owner tools are independent workspace views, not Manual subcategories. */
+.er175-app-shell.er175-owner-mode .er175-workspace>.chips-wrapper,
+.er175-app-shell.er175-owner-mode .er175-workspace>.search-box,
+.er175-app-shell.er175-owner-mode .er175-workspace>.reset-container{display:none!important}
+.er175-app-shell.er175-owner-mode .er175-workspace #products{margin-top:0}
