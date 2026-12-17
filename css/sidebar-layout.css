@@ -198,3 +198,41 @@
   font-size:13px!important;
  }
 }
+
+
+/* Global modal layer: dialogs must always sit above search, trending chips,
+   workspace content, floating utilities, and mobile navigation. */
+#imageModal,
+.image-modal,
+#whatsNewModal,
+.whats-new-modal,
+#explainerModal,
+.explainer-modal,
+#linkModal,
+.link-modal,
+#gcashSupportModal,
+.support-modal,
+#componentDetailModal,
+.component-detail-modal,
+#componentModal,
+.component-modal,
+#efiDiagnosisModal,
+.efi-modal,
+.modal{
+ position:fixed!important;
+ z-index:200000!important;
+ isolation:isolate;
+}
+
+/* Keep modal backdrops and dialog content inside their own overlay layer. */
+.image-modal-content,
+.whats-new-dialog,
+.explainer-modal-dialog,
+.link-modal-content,
+.support-modal-card,
+.component-detail-dialog,
+.component-modal-box,
+.efi-modal-inner{
+ position:relative;
+ z-index:1;
+}
