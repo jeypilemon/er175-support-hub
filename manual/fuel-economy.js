@@ -77,7 +77,7 @@
                 <div class="fuel-method-note"><strong>How the calculation works:</strong> Fuel economy is calculated between consecutive full-tank fill-ups. Liters and costs from any partial fill-ups in between are included. The first full tank establishes the starting point; it does not produce a km/L result by itself.</div>
                 <div id="fuelHistory"></div><div id="fuelImportPanel" class="fuel-import-panel" hidden></div>
             </section>
-            <p class="fuel-privacy"><strong>Local data:</strong> Fill-up records and settings are stored only in this browser on this device. Export a JSON backup before clearing browser/site data or moving to another device.</p>
+            <p class="fuel-privacy"><strong>Local Storage / device-only data:</strong> Your fill-up records and settings are saved in this browser on this device only. They are not synced to an online account. Clearing this website's browser data or storage, resetting or uninstalling the browser, or switching devices/browsers can erase or make these records unavailable. Export a JSON backup before clearing data or moving devices.</p>
         `;
         workspace.appendChild(root);
         document.getElementById("fuelAddBtn").addEventListener("click", () => showForm());
