@@ -167,9 +167,10 @@ function renderNewOwnerChecklistItems() {
                 <button type="button" class="new-owner-action new-owner-reset" id="resetNewOwnerChecklist">Reset checks</button>
             </div>
         </section>
+        <div class="owner-log-privacy"><strong>Storage notice:</strong> Your checklist progress is saved only in this browser on this device. Clearing this site’s browser data/storage, uninstalling or resetting the browser, or using a different device/browser may erase it. Export/backup is not available for checklist progress yet.</div>
         <div class="new-owner-notice"><strong>Important:</strong> Road test only with dealership permission, proper riding gear, and a safe test area. Huwag mag-disassemble o mag-adjust ng safety-critical parts yourself; ipa-check sa dealer/mechanic.</div>
         <div class="new-owner-groups">${cards}</div>
-        <p class="new-owner-footnote">Your checkmarks are saved on this device/browser only. This is a community inspection guide; always follow the official owner's manual and dealer instructions for model-specific specifications.</p>
+        <p class="new-owner-footnote">Your checkmarks are stored in this browser on this device only. Clearing site data/storage can erase them. This is a community inspection guide; always follow the official owner's manual and dealer instructions for model-specific specifications.</p>
     `;
 
     content.querySelectorAll("[data-checklist-index]").forEach(input => {
