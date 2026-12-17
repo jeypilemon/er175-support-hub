@@ -164,6 +164,7 @@
                 const result = originalSwitchTab.apply(this, arguments);
                 const key = ({ aftermarket: "parts", oem: "parts", manual: "manual", troubleshoot: "guides", diagnostics: "diagnostics", cvt: "cvt" })[tab];
                 if (key) setActive(key);
+                shell.classList.toggle("er175-parts-mode", tab === "aftermarket" || tab === "oem");
 
                 // In Parts Finder, put search first so users can search before browsing categories.
                 // Preserve the existing order in the other sections.
