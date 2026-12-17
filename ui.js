@@ -392,7 +392,7 @@ function updateSearchPlaceholder(){
 
             case "new-owner-checklist":
                 search.placeholder =
-                "Search checklist items...";
+                "Search checklist or logbook entries...";
                 break;
 
             case "efi":
