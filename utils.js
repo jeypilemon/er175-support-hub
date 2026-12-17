@@ -451,11 +451,41 @@ function getEmptyStateMessage() {
 /* Dictionary*/
 
 const suggestionMap = {
+    // Common spelling variations and rider-friendly names.
     breakpads: "brake pads",
+    breakpad: "brake pads",
     brakepad: "brake pads",
+    brakepads: "brake pads",
     oilfilter: "oil filter",
+    oilfilters: "oil filter",
+    sparkplug: "spark plug",
     sparkpluggs: "spark plug",
-    clutchshoe: "clutch shoe"
+    sparkplugs: "spark plug",
+    clutchshoe: "clutch shoe",
+    clutchshoes: "clutch shoe",
+    aircleaner: "air filter",
+    aircleanerelement: "air filter",
+    airfilterelement: "air filter",
+    filterelement: "air filter",
+    gasfilter: "fuel filter",
+    fuelstrainer: "fuel filter",
+    cvtbelt: "drive belt",
+    drivebelt: "drive belt",
+    fanbelt: "drive belt",
+    rollerweights: "roller",
+    flyball: "roller",
+    flyballs: "roller",
+    variatorrollers: "roller",
+    centerclutchspring: "center spring",
+    contra spring: "center spring",
+    clutchsprings: "clutch spring",
+    brakelever: "brake lever",
+    side stand: "side stand",
+    sidestandshoe: "side stand shoe",
+    ballrace: "ball race",
+    steeringbearing: "ball race",
+    wheelbearing: "bearing",
+    bearings: "bearing"
 };
 
 /*Toast and copylink*/
