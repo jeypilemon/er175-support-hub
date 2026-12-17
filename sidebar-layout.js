@@ -65,6 +65,8 @@
             if (title && titles[key]) title.textContent = titles[key];
         };
 
+        window.er175SetSidebarActive = setActive;
+
         const goToOwnerTool = view => {
             if (typeof switchTab === "function") switchTab("manual");
             if (typeof openManualSection === "function") openManualSection("new-owner-checklist");
