@@ -1,0 +1,43 @@
+/* Ownership & Modification Log — local-first personal logbook */
+.owner-subtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin-bottom:12px;border-bottom:1px solid var(--border);scrollbar-width:thin}
+.owner-subtab{flex:0 0 auto;border:1px solid var(--border);border-radius:999px;padding:9px 13px;background:var(--surface);color:var(--muted);font-size:12px;font-weight:750;cursor:pointer}
+.owner-subtab.active{background:var(--text);border-color:var(--text);color:var(--surface)}
+.owner-panel{min-width:0}
+.owner-log-intro,.owner-log-privacy,.owner-log-card,.owner-entry-form,.owner-log-empty{border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text)}
+.owner-log-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:18px;margin-bottom:12px}
+.owner-log-intro h2{margin:5px 0 6px;font-size:clamp(20px,3vw,26px)}
+.owner-log-intro p{max-width:620px;margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.owner-log-actions{display:flex;flex-wrap:wrap;gap:7px}
+.owner-primary{background:var(--hub-accent,#d92332)!important;border-color:var(--hub-accent,#d92332)!important;color:#fff!important}
+.owner-log-privacy{padding:12px 14px;margin-bottom:14px;background:var(--surface-soft,var(--surface));font-size:12px;line-height:1.55}
+.owner-log-privacy strong{color:var(--text)}
+.owner-log-empty{text-align:center;padding:34px 18px}
+.owner-log-empty-icon{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 10px;border-radius:50%;background:var(--surface-soft,var(--soft));font-size:25px}
+.owner-log-empty h3{margin:0 0 6px;font-size:17px}
+.owner-log-empty p{max-width:440px;margin:0 auto 14px;color:var(--muted);font-size:13px;line-height:1.55}
+.owner-log-summary{display:flex;justify-content:space-between;gap:10px;margin:15px 2px 9px;font-size:12px}
+.owner-log-summary span{color:var(--muted)}
+.owner-log-list{display:grid;gap:10px}
+.owner-log-card{padding:15px}
+.owner-log-card-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.owner-log-category{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--hub-accent,#d92332)}
+.owner-log-date{font-size:11px;color:var(--muted)}
+.owner-log-card h3{margin:7px 0;font-size:15px}
+.owner-log-meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.owner-log-meta span{padding:4px 7px;border-radius:6px;background:var(--surface-soft,var(--soft));font-size:10px;color:var(--muted)}
+.owner-log-card p{margin:6px 0 0;font-size:12px;line-height:1.55;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.owner-log-card p strong{color:var(--text)}
+.owner-log-card-actions{display:flex;gap:12px;margin-top:12px;padding-top:9px;border-top:1px solid var(--border)}
+.owner-log-card-actions button,.owner-form-close{border:0;background:none;color:var(--muted);font-size:11px;font-weight:750;cursor:pointer}
+.owner-log-card-actions button:hover{color:var(--text)}
+.owner-entry-form{padding:16px;margin:12px 0}
+.owner-form-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.owner-form-heading h3{margin:4px 0 0;font-size:17px}
+.owner-form-close{font-size:24px;line-height:1}
+.owner-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.owner-form-grid label{display:grid;gap:6px;min-width:0;font-size:11px;font-weight:750;color:var(--muted)}
+.owner-form-grid input,.owner-form-grid select,.owner-form-grid textarea{width:100%;min-width:0;border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--surface-soft,var(--surface));color:var(--text);font:inherit;font-size:12px}
+.owner-form-grid textarea{resize:vertical}
+.owner-form-wide{grid-column:1/-1}
+.owner-form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+@media(max-width:650px){.owner-log-intro{display:grid;padding:15px}.owner-log-actions{width:100%}.owner-form-grid{grid-template-columns:1fr}.owner-form-wide{grid-column:auto}.owner-log-card{padding:13px}}
