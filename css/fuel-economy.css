@@ -96,3 +96,7 @@
 .fuel-pagination button,.tracker-pagination button{border:1px solid var(--border);border-radius:7px;padding:7px 11px;background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
 .fuel-pagination button:disabled,.tracker-pagination button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:560px){.fuel-bulk-toolbar{align-items:flex-start}.fuel-bulk-toolbar>span{width:100%;margin-left:22px}.fuel-log-row{gap:8px}.fuel-pagination,.tracker-pagination{gap:7px;flex-wrap:wrap}}
+
+/* Remove repeated section masthead; keep tracker actions visible */
+.fuel-hero>div:first-child{display:none}
+.fuel-hero{padding-top:0;padding-bottom:10px;border:0;background:transparent;box-shadow:none}
