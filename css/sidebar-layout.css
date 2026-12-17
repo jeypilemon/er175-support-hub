@@ -33,6 +33,8 @@
 @media(max-width:900px){
  .er175-app-shell{width:min(100% - 24px,760px);grid-template-columns:1fr;gap:12px;margin:14px auto 26px}
  .er175-sidebar{position:relative;top:auto;padding:10px;border-radius:13px}
+ /* Hide the legacy horizontal section navigation on mobile; the floating More menu replaces it. */
+ .er175-sidebar{display:none!important}
  .er175-sidebar-brand{display:none}
  .er175-nav-label{display:none}
  .er175-side-nav{display:flex;gap:6px;overflow-x:auto;padding:0 0 2px;scrollbar-width:thin}
