@@ -43,7 +43,8 @@
  .er175-nav-item small{display:none}
  .er175-sidebar-footer{display:none}
  .er175-workspace{padding:15px;border-radius:13px}
- .er175-workspace-heading h1{font-size:19px}
+ /* The per-tab title/kicker/badge is decorative and consumes valuable mobile viewport space. */
+ .er175-workspace-heading{display:none!important}
  .er175-workspace-badge{font-size:8px}
 }
 @media(max-width:520px){
