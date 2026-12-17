@@ -112,3 +112,30 @@
 }
 @media(min-width:901px){.er175-mobile-nav{display:none!important}}
 @media(prefers-reduced-motion:reduce){.er175-mobile-nav-item{transition:none}}
+
+
+/* Parts Finder search-first hierarchy. */
+.er175-app-shell.er175-parts-mode .er175-workspace .search-box{
+ margin-top:0!important;
+ margin-bottom:12px;
+}
+.er175-app-shell.er175-parts-mode .er175-workspace .chips-wrapper{
+ margin-top:0!important;
+ margin-bottom:4px;
+}
+.er175-app-shell.er175-parts-mode .er175-workspace .search-box input{
+ min-height:48px;
+ padding-inline:16px;
+ border-radius:12px;
+}
+.er175-app-shell.er175-parts-mode .er175-workspace .search-box input:focus{
+ outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);
+ outline-offset:2px;
+}
+.er175-app-shell.er175-parts-mode .er175-workspace #suggestions{
+ z-index:30;
+}
+@media(max-width:900px){
+ .er175-app-shell.er175-parts-mode .er175-workspace .search-box{margin-bottom:10px}
+ .er175-app-shell.er175-parts-mode .er175-workspace .search-box input{min-height:46px;font-size:15px}
+}
