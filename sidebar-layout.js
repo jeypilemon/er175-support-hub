@@ -8,7 +8,7 @@
         const reset = document.querySelector(".reset-container");
         const popular = document.getElementById("mostSearchedSection");
         const products = document.getElementById("products");
-        if (!segmented || !chips || !search || !reset || !products || document.getElementById("er175AppShell")) return;
+        if (document.getElementById("er175AppShell")) return;\n        if (!segmented || !chips || !search || !products || !segmented.parentNode) return false;
 
         const shell = document.createElement("div");
         shell.id = "er175AppShell";
