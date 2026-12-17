@@ -3,6 +3,7 @@
     const STORAGE_KEY = "er175FuelLog:v1";
     const SETTINGS_KEY = "er175FuelSettings:v1";
     let editingId = null;
+    let pendingCSV = null;
 
     const readLogs = () => {
         try {
@@ -70,9 +71,9 @@
             </section>
             <section class="fuel-card fuel-form-card" id="fuelFormCard" hidden></section>
             <section class="fuel-card">
-                <div class="fuel-card-heading fuel-history-heading"><div><h3>Refueling history</h3><p>For accurate km/L, mark each fill-up as full tank and record the odometer.</p></div><div class="fuel-history-actions"><button class="fuel-btn" type="button" id="fuelCsvBtn">Export CSV</button><button class="fuel-btn" type="button" id="fuelRestoreBtn">Restore</button><input type="file" id="fuelRestoreFile" accept=".json,application/json" hidden></div></div>
+                <div class="fuel-card-heading fuel-history-heading"><div><h3>Refueling history</h3><p>For accurate km/L, mark each fill-up as full tank and record the odometer.</p></div><div class="fuel-history-actions"><button class="fuel-btn" type="button" id="fuelCsvBtn">Export CSV</button><button class="fuel-btn" type="button" id="fuelImportBtn">Import CSV</button><button class="fuel-btn" type="button" id="fuelRestoreBtn">Restore</button><input type="file" id="fuelImportFile" accept=".csv,text/csv" hidden><input type="file" id="fuelRestoreFile" accept=".json,application/json" hidden></div></div>
                 <div class="fuel-method-note"><strong>How the calculation works:</strong> Fuel economy is calculated between consecutive full-tank fill-ups. Liters and costs from any partial fill-ups in between are included. The first full tank establishes the starting point; it does not produce a km/L result by itself.</div>
-                <div id="fuelHistory"></div>
+                <div id="fuelHistory"></div><div id="fuelImportPanel" class="fuel-import-panel" hidden></div>
             </section>
             <p class="fuel-privacy"><strong>Local data:</strong> Fill-up records and settings are stored only in this browser on this device. Export a JSON backup before clearing browser/site data or moving to another device.</p>
         `;
@@ -80,6 +81,8 @@
         document.getElementById("fuelAddBtn").addEventListener("click", () => showForm());
         document.getElementById("fuelBackupBtn").addEventListener("click", backup);
         document.getElementById("fuelCsvBtn").addEventListener("click", exportCSV);
+        document.getElementById("fuelImportBtn").addEventListener("click", () => document.getElementById("fuelImportFile").click());
+        document.getElementById("fuelImportFile").addEventListener("change", handleCSVFile);
         document.getElementById("fuelRestoreBtn").addEventListener("click", () => document.getElementById("fuelRestoreFile").click());
         document.getElementById("fuelRestoreFile").addEventListener("change", restore);
         document.getElementById("fuelQuickForm").addEventListener("submit", quickCalculate);
@@ -230,6 +233,122 @@
         };
         reader.readAsText(file);
     }
+
+    const normalizeHeader = value => String(value ?? "").toLowerCase().replace(/\\([^)]*\\)/g," ").replace(/[^a-z0-9]+/g,"");
+    const CSV_ALIASES = {
+        date:["date","datetime","timestamp","filldate","fillupdate","refuelingdate","transactiondate","createdat"],
+        odometer:["odometer","odometerkm","mileage","mileagekm","currentodometer","odometerreading","vehiclemileage","totaldistance"],
+        liters:["liters","litre","litres","fuel","fueladded","fuelamount","fuelvolume","volume","quantity","quantityliters","refueled","refuelled"],
+        price:["priceperliter","priceperlitre","fuelpriceperliter","unitprice","priceperunit","priceperl","literprice","litreprice"],
+        total:["totalcost","totalprice","amountpaid","fuelcost","cost","total","amount"],
+        full:["fulltank","isfulltank","tankfull","fullfill","fullfillup","filltype","refueltype","tankstatus"],
+        notes:["notes","note","comment","comments","station","location","description"]
+    };
+    function guessCSVMapping(headers) {
+        const normalized=headers.map(normalizeHeader), mapping={};
+        Object.entries(CSV_ALIASES).forEach(([field,aliases])=>{
+            const index=normalized.findIndex(header=>aliases.includes(header));
+            mapping[field]=index>=0?String(index):"";
+        });
+        return mapping;
+    }
+    function parseCSVDate(value) {
+        const raw=String(value ?? "").trim();
+        if(!raw) return "";
+        if(/^\\d{4}-\\d{1,2}-\\d{1,2}/.test(raw)){
+            const d=new Date(raw); if(!Number.isNaN(d.getTime())) return d.toISOString().slice(0,10);
+        }
+        const m=raw.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{2,4})$/);
+        if(m){
+            let a=Number(m[1]),b=Number(m[2]),year=Number(m[3]); if(year<100)year+=year<50?2000:1900;
+            // If one component exceeds 12, infer the day/month order; otherwise use month/day.
+            const month=a>12?b:a, day=a>12?a:b;
+            const d=new Date(year,month-1,day);
+            if(d.getFullYear()===year&&d.getMonth()===month-1&&d.getDate()===day) return d.toISOString().slice(0,10);
+        }
+        const d=new Date(raw); return Number.isNaN(d.getTime())?"":d.toISOString().slice(0,10);
+    }
+    function parseCSVNumber(value) {
+        const cleaned=String(value ?? "").replace(/[₱$€£,\\s]/g,"").replace(/[^0-9.\\-]/g,"");
+        const parsed=Number(cleaned); return Number.isFinite(parsed)?parsed:0;
+    }
+    function truthyFullTank(value) {
+        const text=String(value ?? "").trim().toLowerCase();
+        return ["yes","y","true","1","full","full tank","full-tank","complete"].includes(text);
+    }
+    function handleCSVFile(event) {
+        const file=event.target.files?.[0]; event.target.value="";
+        if(!file)return;
+        if(file.size>10*1024*1024){alert("CSV file is larger than 10 MB.");return;}
+        if(typeof Papa==="undefined" || typeof Papa.parse!=="function"){alert("CSV parser is not available. Please reload the page and try again.");return;}
+        Papa.parse(file,{header:true,skipEmptyLines:"greedy",dynamicTyping:false,complete:results=>{
+            const headers=results.meta.fields||[];
+            if(!headers.length){alert("No CSV headers found. Please check the exported file.");return;}
+            pendingCSV={headers,rows:results.data||[],mapping:guessCSVMapping(headers),fileName:file.name};
+            showCSVImportPreview();
+        },error:error=>alert("Could not read CSV: "+error.message)});
+    }
+    function showCSVImportPreview() {
+        const panel=document.getElementById("fuelImportPanel");
+        if(!panel||!pendingCSV)return;
+        const {headers,mapping,rows}=pendingCSV;
+        const fieldLabels={date:"Date",odometer:"Odometer (km)",liters:"Fuel added (L)",price:"Price per liter",total:"Total cost",full:"Full-tank indicator",notes:"Notes"};
+        const options=(selected,field)=>'<option value="">— Not mapped —</option>'+headers.map((header,index)=>'<option value="'+index+'" '+(selected===String(index)?"selected":"")+'>'+escapeHTML(header)+'</option>').join("");
+        const selectors=Object.entries(fieldLabels).map(([field,label])=>'<label>'+label+'<select data-csv-map="'+field+'">'+options(mapping[field],field)+'</select></label>').join("");
+        panel.hidden=false;
+        panel.innerHTML='<div class="fuel-card-heading"><div><h3>Import fuel history</h3><p>File: '+escapeHTML(pendingCSV.fileName)+' · '+rows.length+' CSV row(s). Confirm the column mapping before importing.</p></div><button type="button" class="fuel-close" id="fuelImportClose">×</button></div><div class="fuel-import-mapping">'+selectors+'</div><div id="fuelImportSummary" class="fuel-import-summary"></div><div class="fuel-import-preview" id="fuelImportPreview"></div><div class="fuel-form-actions"><button type="button" class="fuel-btn fuel-btn-primary" id="fuelImportConfirm">Import valid records</button><button type="button" class="fuel-btn" id="fuelImportCancel">Cancel</button></div>';
+        panel.querySelectorAll("[data-csv-map]").forEach(select=>select.addEventListener("change",()=>{
+            pendingCSV.mapping[select.dataset.csvMap]=select.value; updateCSVPreview();
+        }));
+        panel.querySelector("#fuelImportClose").addEventListener("click",closeCSVImport);
+        panel.querySelector("#fuelImportCancel").addEventListener("click",closeCSVImport);
+        panel.querySelector("#fuelImportConfirm").addEventListener("click",commitCSVImport);
+        updateCSVPreview();
+        panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
+    function mapCSVRows() {
+        if(!pendingCSV)return {valid:[],invalid:0,duplicates:0};
+        const {rows,mapping}=pendingCSV, existing=readLogs();
+        const valid=[], seen=new Set(existing.map(x=>[x.date,num(x.odometer),num(x.liters)].join("|")));
+        let invalid=0,duplicates=0;
+        rows.forEach((row,index)=>{
+            const get=field=>mapping[field]===""? "":row[pendingCSV.headers[Number(mapping[field])]];
+            const date=parseCSVDate(get("date")), odometer=parseCSVNumber(get("odometer")), liters=parseCSVNumber(get("liters"));
+            if(!date||odometer<0||liters<=0){invalid++;return;}
+            let price=parseCSVNumber(get("price")), total=parseCSVNumber(get("total"));
+            if(!total && price>0)total=Math.round(liters*price*100)/100;
+            if(!price && total>0)price=total/liters;
+            const key=[date,odometer,liters].join("|");
+            if(seen.has(key)){duplicates++;return;}
+            seen.add(key);
+            const fullValue=get("full");
+            valid.push({id:"fuel-import-"+date+"-"+odometer+"-"+index+"-"+Math.random().toString(16).slice(2),date,odometer,liters,pricePerLiter:price,totalCost:total,fullTank:truthyFullTank(fullValue),notes:String(get("notes")||"").trim(),createdAt:Date.now()+index});
+        });
+        return {valid,invalid,duplicates};
+    }
+    function updateCSVPreview() {
+        const panel=document.getElementById("fuelImportPanel"); if(!panel||!pendingCSV)return;
+        const result=mapCSVRows(), required=["date","odometer","liters"];
+        const missing=required.filter(field=>pendingCSV.mapping[field]==="");
+        panel.querySelector("#fuelImportSummary").innerHTML='<strong>'+result.valid.length+' ready to import</strong> · '+result.invalid+' invalid row(s) · '+result.duplicates+' duplicate(s) skipped'+(missing.length?'<p class="fuel-import-warning">Map the required columns: '+missing.map(x=>x==="date"?"Date":x==="odometer"?"Odometer":"Fuel added").join(", ")+'.</p>':'');
+        panel.querySelector("#fuelImportPreview").innerHTML=result.valid.length?'<div class="fuel-import-table-wrap"><table><thead><tr><th>Date</th><th>Odometer</th><th>Liters</th><th>Price/L</th><th>Full tank</th></tr></thead><tbody>'+result.valid.slice(0,5).map(x=>'<tr><td>'+escapeHTML(x.date)+'</td><td>'+x.odometer.toLocaleString("en-PH")+'</td><td>'+x.liters.toFixed(2)+'</td><td>'+money(x.pricePerLiter)+'</td><td>'+(x.fullTank?"Yes":"No")+'</td></tr>').join("")+'</tbody></table></div>':'<p>No valid records detected. Check the column mapping and CSV contents.</p>';
+        const button=panel.querySelector("#fuelImportConfirm"); button.disabled=!result.valid.length||missing.length>0; button.textContent="Import "+result.valid.length+" valid record(s)";
+    }
+    function commitCSVImport() {
+        const result=mapCSVRows(); if(!result.valid.length)return;
+        try{
+            saveLogs([...readLogs(),...result.valid]);
+            const latestPrice=result.valid.slice().reverse().find(x=>x.pricePerLiter>0)?.pricePerLiter;
+            if(latestPrice)localStorage.setItem(SETTINGS_KEY,JSON.stringify({...readSettings(),lastPrice:latestPrice}));
+            closeCSVImport(); render();
+            alert("Imported "+result.valid.length+" fuel record(s). "+result.duplicates+" duplicate(s) and "+result.invalid+" invalid row(s) were skipped.");
+        }catch(error){alert("Could not save imported records. Check available browser storage.");}
+    }
+    function closeCSVImport() {
+        const panel=document.getElementById("fuelImportPanel"); if(panel){panel.hidden=true;panel.innerHTML="";}
+        pendingCSV=null;
+    }
+
     function exportCSV() {
         const rows=[["Date","Odometer (km)","Fuel (L)","Price per liter (PHP)","Total cost (PHP)","Full tank","Notes","Calculated km/L"]];
         const spans=new Map(intervals().map(x=>[x.to.id,x.kmL]));
