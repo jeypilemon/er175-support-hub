@@ -29,3 +29,6 @@
 .new-owner-footnote{margin:13px 2px 0;color:var(--muted);font-size:11px;line-height:1.55}
 @media(max-width:600px){.new-owner-intro{padding:15px}.new-owner-group-heading{padding:12px}.new-owner-item{padding:12px}.new-owner-item-copy small{font-size:11px}}
 @media print{body *{visibility:hidden!important}.new-owner-intro,.new-owner-intro *,.new-owner-notice,.new-owner-notice *,.new-owner-groups,.new-owner-groups *,.new-owner-footnote,.new-owner-footnote *{visibility:visible!important}.new-owner-intro,.new-owner-notice,.new-owner-groups,.new-owner-footnote{position:static!important}.new-owner-actions,.chips-wrapper,.search-box,.reset-container,.segmented,.saas-bar,.hero,.footer,.project-stats{display:none!important}#products{position:absolute;left:0;top:0;width:100%;}.new-owner-group{break-inside:avoid}.new-owner-item{padding:7px 10px}}
+
+/* Avoid repeating the checklist title supplied by its workspace tab */
+.new-owner-intro-copy{display:none}
