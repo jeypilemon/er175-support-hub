@@ -50,6 +50,51 @@
         [segmented, chips, search, reset, popular, products].filter(Boolean).forEach(node => workspace.appendChild(node));
         document.body.classList.add("er175-sidebar-ready");
 
+        // Compact mobile bottom navigation: four frequent destinations plus a More sheet.
+        const mobileNav = document.createElement("nav");
+        mobileNav.className = "er175-mobile-nav";
+        mobileNav.setAttribute("aria-label", "Mobile navigation");
+        mobileNav.innerHTML = `
+            <button type="button" class="er175-mobile-nav-item" data-mobile-target="parts"><span class="er175-mobile-icon">▦</span><span>Parts</span></button>
+            <button type="button" class="er175-mobile-nav-item" data-mobile-target="manual"><span class="er175-mobile-icon">▤</span><span>Manual</span></button>
+            <button type="button" class="er175-mobile-nav-item" data-mobile-target="guides"><span class="er175-mobile-icon">⌁</span><span>Guides</span></button>
+            <button type="button" class="er175-mobile-nav-item" data-mobile-target="diagnostics"><span class="er175-mobile-icon">⌕</span><span>Diagnostics</span></button>
+            <button type="button" class="er175-mobile-nav-item" data-mobile-more aria-expanded="false"><span class="er175-mobile-icon">•••</span><span>More</span></button>
+            <div class="er175-mobile-more-menu" hidden>
+                <button type="button" data-mobile-target="cvt"><span>⚙</span> CVT Tuner</button>
+                <button type="button" data-mobile-target="dashboard"><span>▥</span> Ownership Dashboard</button>
+                <button type="button" data-mobile-target="checklist"><span>☑</span> New Owner Checklist</button>
+                <button type="button" data-mobile-target="tracker"><span>◷</span> Maintenance Tracker</button>
+                <button type="button" data-mobile-target="fuel"><span>⛽</span> Fuel Economy</button>
+            </div>`;
+        document.body.appendChild(mobileNav);
+
+        const closeMobileMore = () => {
+            const menu = mobileNav.querySelector(".er175-mobile-more-menu");
+            const more = mobileNav.querySelector("[data-mobile-more]");
+            menu.hidden = true;
+            more.setAttribute("aria-expanded", "false");
+        };
+        mobileNav.addEventListener("click", event => {
+            const moreButton = event.target.closest("[data-mobile-more]");
+            if (moreButton) {
+                const menu = mobileNav.querySelector(".er175-mobile-more-menu");
+                const opening = menu.hidden;
+                menu.hidden = !opening;
+                moreButton.setAttribute("aria-expanded", String(opening));
+                return;
+            }
+            const targetButton = event.target.closest("[data-mobile-target]");
+            if (!targetButton) return;
+            const target = targetButton.dataset.mobileTarget;
+            const desktopButton = shell.querySelector('[data-er175-nav="' + target + '"]');
+            if (desktopButton) desktopButton.click();
+            closeMobileMore();
+        });
+        document.addEventListener("click", event => {
+            if (!mobileNav.contains(event.target)) closeMobileMore();
+        });
+
         const titles = {
             parts: "Parts Finder", manual: "Owner's Manual", guides: "DIY Guides",
             diagnostics: "Diagnostics", cvt: "CVT Tuner",
