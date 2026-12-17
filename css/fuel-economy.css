@@ -62,3 +62,22 @@
 .fuel-privacy{margin:0 0 10px}
 @media(max-width:900px){.fuel-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.fuel-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.fuel-hero{align-items:flex-start;flex-direction:column;padding:14px}.fuel-hero-actions{width:100%}.fuel-hero-actions .fuel-btn{flex:1}.fuel-card{padding:12px}.fuel-card-heading,.fuel-history-heading{align-items:flex-start;flex-direction:column}.fuel-history-actions{width:100%}.fuel-history-actions .fuel-btn{flex:1}.fuel-entry-grid{grid-template-columns:1fr}.fuel-notes-label,.fuel-entry-total,.fuel-form-actions{grid-column:auto}.fuel-log-row{flex-direction:column}.fuel-row-actions{justify-content:flex-end}.fuel-quick-grid{grid-template-columns:1fr 1fr}}
+
+
+.fuel-import-panel[hidden]{display:none}
+.fuel-import-panel{margin-top:12px;padding:15px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text)}
+.fuel-import-mapping{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.fuel-import-mapping label{display:grid;gap:5px;color:var(--muted);font-size:10px;font-weight:750}
+.fuel-import-mapping select{width:100%;min-width:0;padding:9px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-size:11px}
+.fuel-import-summary{padding:10px;border-radius:8px;background:var(--surface-soft,var(--surface));font-size:11px;color:var(--muted)}
+.fuel-import-summary strong{color:var(--text)}
+.fuel-import-warning{margin:5px 0 0;color:#c17b22}
+.fuel-import-preview{margin:10px 0;overflow-x:auto;color:var(--muted);font-size:10px}
+.fuel-import-table-wrap{overflow-x:auto}
+.fuel-import-preview table{width:100%;border-collapse:collapse;white-space:nowrap}
+.fuel-import-preview th,.fuel-import-preview td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--border)}
+.fuel-import-preview th{color:var(--text);font-size:9px}
+.fuel-import-preview p{font-size:11px}
+#fuelImportConfirm:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:700px){.fuel-import-mapping{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.fuel-import-mapping{grid-template-columns:1fr}}
