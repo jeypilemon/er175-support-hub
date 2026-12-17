@@ -58,6 +58,10 @@ function openManualSection(section){
             renderMistakes();
             break;
 
+        case "new-owner-checklist":
+            renderNewOwnerChecklist();
+            break;
+
     }
 
 }
@@ -160,7 +164,8 @@ const sections = [
     ["maintenance","Maintenance Schedule"],
     ["wiring","Wiring"],
     ["precautions","Precautions"],
-    ["mistakes","Mistakes"]
+    ["mistakes","Mistakes"],
+    ["new-owner-checklist","New Owner Checklist"]
 ];
 
 
