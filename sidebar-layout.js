@@ -29,6 +29,7 @@
                 </nav>
                 <div class="er175-nav-label er175-garage-label">MY GARAGE</div>
                 <nav class="er175-side-nav">
+                    <button type="button" class="er175-nav-item" data-er175-nav="profile"><span class="er175-nav-icon">▣</span><span>Motorcycle Profile</span></button>
                     <button type="button" class="er175-nav-item" data-er175-nav="checklist"><span class="er175-nav-icon">☑</span><span>New Owner Checklist</span></button>
                     <button type="button" class="er175-nav-item" data-er175-nav="tracker" disabled aria-disabled="true"><span class="er175-nav-icon">◷</span><span>Maintenance Tracker</span><small>SOON</small></button>
                     <button type="button" class="er175-nav-item" data-er175-nav="logbook"><span class="er175-nav-icon">▣</span><span>Ownership Logbook</span></button>
@@ -49,10 +50,11 @@
         const titles = {
             parts: "Parts Finder", manual: "Owner's Manual", guides: "DIY Guides",
             diagnostics: "Diagnostics", cvt: "CVT Tuner",
-            checklist: "New Owner Checklist", logbook: "Ownership & Modification Log"
+            profile: "Motorcycle Profile", checklist: "New Owner Checklist", logbook: "Ownership & Modification Log"
         };
 
         const setActive = key => {
+            shell.classList.toggle("er175-owner-mode", ["profile", "checklist", "logbook"].includes(key));
             shell.querySelectorAll("[data-er175-nav]").forEach(button => {
                 const active = button.dataset.er175Nav === key;
                 button.classList.toggle("active", active);
@@ -68,13 +70,14 @@
             if (typeof openManualSection === "function") openManualSection("new-owner-checklist");
             window.er175OwnerView = view;
             if (typeof renderNewOwnerChecklist === "function") renderNewOwnerChecklist();
-            setActive(view === "logbook" ? "logbook" : "checklist");
+            setActive(view);
         };
 
         shell.querySelectorAll("[data-er175-nav]").forEach(button => {
             button.addEventListener("click", () => {
                 const key = button.dataset.er175Nav;
                 if (button.disabled) return;
+                if (key === "profile") return goToOwnerTool("profile");
                 if (key === "checklist") return goToOwnerTool("checklist");
                 if (key === "logbook") return goToOwnerTool("logbook");
                 const tabs = { parts: "aftermarket", manual: "manual", guides: "troubleshoot", diagnostics: "diagnostics", cvt: "cvt" };
@@ -92,7 +95,7 @@
             window.openManualSection = function(section) {
                 const result = originalOpenManualSection.apply(this, arguments);
                 if (section === "new-owner-checklist") {
-                    setActive(window.er175OwnerView === "logbook" ? "logbook" : "checklist");
+                    setActive(window.er175OwnerView || "checklist");
                 } else {
                     setActive("manual");
                 }
