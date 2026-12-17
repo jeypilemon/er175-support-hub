@@ -8,7 +8,8 @@
         const reset = document.querySelector(".reset-container");
         const popular = document.getElementById("mostSearchedSection");
         const products = document.getElementById("products");
-        if (document.getElementById("er175AppShell")) return;\n        if (!segmented || !chips || !search || !products || !segmented.parentNode) return false;
+        if (document.getElementById("er175AppShell")) return;
+        if (!segmented || !chips || !search || !products || !segmented.parentNode) return false;
 
         const shell = document.createElement("div");
         shell.id = "er175AppShell";
@@ -30,7 +31,8 @@
                 <div class="er175-nav-label er175-garage-label">MY GARAGE</div>
                 <nav class="er175-side-nav">
                     <button type="button" class="er175-nav-item" data-er175-nav="checklist"><span class="er175-nav-icon">☑</span><span>New Owner Checklist</span></button>
-                    <button type="button" class="er175-nav-item" data-er175-nav="tracker"><span class="er175-nav-icon">◷</span><span>Maintenance Tracker</span></button>\n                    <button type="button" class="er175-nav-item" data-er175-nav="fuel"><span class="er175-nav-icon">⛽</span><span>Fuel Economy</span></button>
+                    <button type="button" class="er175-nav-item" data-er175-nav="tracker"><span class="er175-nav-icon">◷</span><span>Maintenance Tracker</span></button>
+                    <button type="button" class="er175-nav-item" data-er175-nav="fuel"><span class="er175-nav-icon">⛽</span><span>Fuel Economy</span></button>
                 </nav>
                 <div class="er175-sidebar-footer"><span class="er175-sidebar-status"></span> Personal data stays on this device</div>
             </aside>
@@ -78,7 +80,8 @@
                 const key = button.dataset.er175Nav;
                 if (button.disabled) return;
                 if (key === "checklist") return goToOwnerTool("checklist");
-                if (key === "tracker") return goToOwnerTool("tracker");\n                if (key === "fuel") { if (typeof window.openER175FuelTracker === "function") window.openER175FuelTracker(); return; }
+                if (key === "tracker") return goToOwnerTool("tracker");
+                if (key === "fuel") { if (typeof window.openER175FuelTracker === "function") window.openER175FuelTracker(); return; }
                 const tabs = { parts: "aftermarket", manual: "manual", guides: "troubleshoot", diagnostics: "diagnostics", cvt: "cvt" };
                 if (tabs[key] && typeof switchTab === "function") {
                     window.er175OwnerView = "checklist";
@@ -112,8 +115,20 @@
         }
 
         setActive("manual");
+        document.documentElement.dataset.er175Sidebar = "ready";
+        return true;
     };
 
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
-    else start();
+    // Retry after DOM readiness and window load if page elements are not ready.
+    const initialize = () => {
+        try {
+            if (start() === false) window.setTimeout(initialize, 150);
+        } catch (error) {
+            console.error("[ER175 Hub] Sidebar initialization failed:", error);
+            document.documentElement.dataset.er175Sidebar = "error";
+        }
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize, { once: true });
+    else initialize();
+    window.addEventListener("load", initialize, { once: true });
 })();
