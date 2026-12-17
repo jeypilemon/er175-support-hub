@@ -108,8 +108,8 @@ function saveNewOwnerChecklistProgress(progress) {
     catch (_) { /* Checklist remains usable if storage is unavailable. */ }
 }
 
-function renderNewOwnerChecklist() {
-    const content = document.getElementById("manualContent");
+function renderNewOwnerChecklistItems() {
+    const content = document.getElementById("newOwnerPanel");
     if (!content) return;
 
     const query = String(searchQuery || "").trim().toLowerCase();
