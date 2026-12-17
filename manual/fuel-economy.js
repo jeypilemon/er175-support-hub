@@ -234,7 +234,7 @@
         reader.readAsText(file);
     }
 
-    const normalizeHeader = value => String(value ?? "").toLowerCase().replace(/\\([^)]*\\)/g," ").replace(/[^a-z0-9]+/g,"");
+    const normalizeHeader = value => String(value ?? "").toLowerCase().replace(/\([^)]*\)/g," ").replace(/[^a-z0-9]+/g,"");
     const CSV_ALIASES = {
         date:["date","datetime","timestamp","filldate","fillupdate","refuelingdate","transactiondate","createdat"],
         odometer:["odometer","odometerkm","mileage","mileagekm","currentodometer","odometerreading","vehiclemileage","totaldistance"],
@@ -255,21 +255,21 @@
     function parseCSVDate(value) {
         const raw=String(value ?? "").trim();
         if(!raw) return "";
-        if(/^\\d{4}-\\d{1,2}-\\d{1,2}/.test(raw)){
-            const d=new Date(raw); if(!Number.isNaN(d.getTime())) return d.toISOString().slice(0,10);
+        if(/^\d{4}-\d{1,2}-\d{1,2}/.test(raw)){
+            const d=new Date(raw); if(!Number.isNaN(d.getTime())) return raw.slice(0,10);
         }
-        const m=raw.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{2,4})$/);
+        const m=raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
         if(m){
             let a=Number(m[1]),b=Number(m[2]),year=Number(m[3]); if(year<100)year+=year<50?2000:1900;
             // If one component exceeds 12, infer the day/month order; otherwise use month/day.
             const month=a>12?b:a, day=a>12?a:b;
             const d=new Date(year,month-1,day);
-            if(d.getFullYear()===year&&d.getMonth()===month-1&&d.getDate()===day) return d.toISOString().slice(0,10);
+            if(d.getFullYear()===year&&d.getMonth()===month-1&&d.getDate()===day) return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
         }
-        const d=new Date(raw); return Number.isNaN(d.getTime())?"":d.toISOString().slice(0,10);
+        const d=new Date(raw); return Number.isNaN(d.getTime())?"":d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
     }
     function parseCSVNumber(value) {
-        const cleaned=String(value ?? "").replace(/[₱$€£,\\s]/g,"").replace(/[^0-9.\\-]/g,"");
+        const cleaned=String(value ?? "").replace(/[₱$€£,\s]/g,"").replace(/[^0-9.\-]/g,"");
         const parsed=Number(cleaned); return Number.isFinite(parsed)?parsed:0;
     }
     function truthyFullTank(value) {
