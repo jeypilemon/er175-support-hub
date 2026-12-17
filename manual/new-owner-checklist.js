@@ -163,7 +163,7 @@ function renderNewOwnerChecklistItems() {
                 <div class="new-owner-progress-track"><span style="width:${percent}%"></span></div>
             </div>
             <div class="new-owner-actions">
-                <button type="button" class="new-owner-action new-owner-print" onclick="window.print()">Print checklist</button>
+                <button type="button" class="new-owner-action new-owner-print" id="printNewOwnerChecklist">Print / Save PDF</button>
                 <button type="button" class="new-owner-action new-owner-reset" id="resetNewOwnerChecklist">Reset checks</button>
             </div>
         </section>
@@ -181,9 +181,58 @@ function renderNewOwnerChecklistItems() {
             renderNewOwnerChecklist();
         });
     });
+    document.getElementById("printNewOwnerChecklist")?.addEventListener("click", printNewOwnerChecklist);
     document.getElementById("resetNewOwnerChecklist")?.addEventListener("click", () => {
         if (!window.confirm("I-reset ang lahat ng checked items?")) return;
         saveNewOwnerChecklistProgress({});
         renderNewOwnerChecklist();
     });
+}
+
+
+function printNewOwnerChecklist() {
+    const progress = getNewOwnerChecklistProgress();
+    const midpoint = Math.ceil(NEW_OWNER_CHECKLIST.length / 2);
+    const escape = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    const pages = [NEW_OWNER_CHECKLIST.slice(0, midpoint), NEW_OWNER_CHECKLIST.slice(midpoint)];
+    const startIndex = [0, midpoint];
+    const pageMarkup = pages.map((items, pageIndex) => {
+        let previousGroup = "";
+        const content = items.map((item, localIndex) => {
+            const globalIndex = startIndex[pageIndex] + localIndex;
+            const groupHeading = item[0] !== previousGroup ? (previousGroup = item[0], `<h3 class="group-title">${escape(item[0])}</h3>`) : "";
+            return `${groupHeading}<div class="check-item"><span class="box">${progress[globalIndex] ? "✓" : ""}</span><div><strong>${escape(item[1])}</strong><small>${escape(item[2])}</small></div></div>`;
+        }).join("");
+        return `<section class="print-page"><header class="print-header"><div><span>ER175 SUPPORT HUB · MOTORSTAR EASYRIDE 175A FI</span><h1>New Owner Inspection Checklist</h1><p>Before accepting your motorcycle from the dealership</p></div><div class="page-number">PAGE ${pageIndex + 1} OF 2</div></header><div class="details"><span>Owner: __________________________________</span><span>Date: __________________</span><span>Odometer: ______________ km</span></div><div class="check-columns">${content}</div>${pageIndex === 1 ? '<div class="remarks"><strong>Defects / remarks / dealer commitments:</strong><div></div><div></div></div>' : ""}<footer>Check each item and document defects with photos. Follow the official owner’s manual and dealer instructions. Road test only with dealer permission, proper riding gear, and a safe area. Do not disassemble or adjust safety-critical components yourself.</footer></section>`;
+    }).join("");
+    const popup = window.open("", "_blank", "width=1000,height=800");
+    if (!popup) {
+        alert("Your browser blocked the print window. Allow pop-ups for this site, then try again.");
+        return;
+    }
+    popup.document.open();
+    popup.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ER175 New Owner Checklist</title><style>
+        @page{size:A4 portrait;margin:9mm}
+        *{box-sizing:border-box}body{margin:0;color:#17202a;font-family:Arial,Helvetica,sans-serif}
+        .print-page{height:279mm;position:relative;page-break-after:always;break-after:page;padding:0 0 13mm}
+        .print-page:last-child{page-break-after:auto;break-after:auto}
+        .print-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #c92335;padding-bottom:7px}
+        .print-header span{font-size:7px;letter-spacing:1px;font-weight:700;color:#a21d2d}
+        h1{font-size:19px;margin:4px 0 2px}.print-header p{font-size:9px;margin:0;color:#5d6872}
+        .page-number{font-size:8px;font-weight:700;color:#66717c;white-space:nowrap}
+        .details{display:flex;justify-content:space-between;gap:12px;font-size:8px;padding:8px 0 9px;border-bottom:1px solid #d9dee3}
+        .check-columns{columns:2;column-gap:8mm;column-fill:balance;padding-top:7px}
+        .group-title{font-size:9px;margin:7px 0 4px;padding:3px 5px;background:#eef1f4;border-left:2px solid #c92335;break-after:avoid}
+        .check-item{display:flex;gap:5px;align-items:flex-start;margin:0 0 5px;break-inside:avoid}
+        .box{width:9px;height:9px;border:1px solid #69737d;flex:0 0 9px;font-size:8px;line-height:8px;text-align:center}
+        .check-item strong{display:block;font-size:7.2px;line-height:1.2}
+        .check-item small{display:block;font-size:6.4px;line-height:1.22;color:#4f5962;margin-top:1px}
+        .remarks{margin-top:8px;font-size:7px}.remarks div{height:16px;border-bottom:1px solid #aeb7bf}
+        footer{position:absolute;bottom:0;left:0;right:0;border-top:1px solid #cbd1d7;padding-top:5px;font-size:6.3px;line-height:1.25;color:#58636d}
+        .print-actions{position:sticky;top:0;padding:10px;background:#17202a;color:white;text-align:center;font-size:13px;z-index:2}
+        .print-actions button{border:0;border-radius:6px;padding:8px 14px;margin-left:10px;background:#c92335;color:white;font-weight:700;cursor:pointer}
+        @media print{.print-actions{display:none}.print-page{height:279mm}}
+        @media screen{body{background:#e9edf1}.print-page{width:210mm;margin:12px auto;background:white;padding:8mm;box-shadow:0 2px 12px #0002}.print-actions{margin-bottom:12px}}
+    </style></head><body><div class="print-actions">Print dialog will open automatically. Choose <strong>Save as PDF</strong> to download a PDF.<button onclick="window.print()">Print / Save PDF</button></div>${pageMarkup}<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),350));<\/script></body></html>`);
+    popup.document.close();
 }
