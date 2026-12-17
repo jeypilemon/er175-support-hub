@@ -98,6 +98,13 @@
  .er175-mobile-more-menu button span{width:20px;color:var(--accent);font-size:16px;text-align:center}
  body.er175-sidebar-ready{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
  .er175-app-shell{margin-bottom:12px}
+ /* Keep the floating utility controls stacked above the mobile navigation bar. */
+ #backToTop,#shareSite,.theme-toggle-floating{
+  position:fixed!important;right:14px!important;z-index:100060!important;
+ }
+ #backToTop{bottom:88px!important}
+ #shareSite{bottom:148px!important}
+ .theme-toggle-floating{bottom:208px!important}
  /* The legacy top tabs are redundant: the mobile bottom bar now owns section navigation. */
  .er175-workspace>.segmented{display:none!important}
 }
