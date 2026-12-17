@@ -83,6 +83,11 @@
     <link rel="stylesheet" href="css/features.css">
     <link rel="stylesheet" href="css/refinements.css">
     <link rel="stylesheet" href="css/troubleshoot-library.css">
+    <link rel="stylesheet" href="css/new-owner-checklist.css">
+    <link rel="stylesheet" href="css/ownership-logbook.css">
+    <link rel="stylesheet" href="css/sidebar-layout.css">
+    <link rel="stylesheet" href="css/fuel-economy.css">
+    <link rel="stylesheet" href="css/ownership-dashboard.css">
 
     
 <script type="application/ld+json">
@@ -209,9 +214,10 @@ document.write(
             <h2 id="whatsNewTitle">Latest ER175 Hub updates</h2>
             <p>Recent improvements, new features, and project updates.</p>
             <ul class="whats-new-highlights">
-                <li>Improved product search with live suggestions and recent searches.</li>
-                <li>Refined light and dark themes, navigation, and mobile layout.</li>
-                <li>Updated manuals, diagnostics, CVT tools, and support resources.</li>
+                <li>New Ownership Dashboard brings fuel and maintenance expenses, mileage, monthly spending, and recent activity together.</li>
+                <li>Fuel Economy Tracker now supports Fuel Log CSV import with column mapping, preview, and duplicate checks.</li>
+                <li>New Owner Checklist and Maintenance Tracker provide local checklists, service schedules, records, and backups.</li>
+                <li>New sidebar workspace groups reference tools and My Garage features for easier navigation.</li>
             </ul>
             <a class="whats-new-full-log" href="changelog.html">View full update log <span aria-hidden="true">→</span></a>
         </section>
@@ -408,12 +414,12 @@ class="component-viewer-zoom">
     <div class="project-grid">
 
         <div class="project-item">
-            <span class="value">v2.1.0</span>
+            <span class="value">v3.0.0</span>
             <span class="label">Version</span>
         </div>
 
         <div class="project-item">
-            <span class="value">Nov 2026</span>
+            <span class="value">Dec 2026</span>
             <span class="label">Updated</span>
         </div>
 
@@ -552,6 +558,10 @@ class="component-viewer-zoom">
 <script src="manual/wiring.js"></script>
 <script src="manual/precautions.js"></script>
 <script src="manual/mistakes.js"></script>
+<script src="manual/new-owner-checklist.js"></script>
+<script src="manual/ownership-logbook.js"></script>
+<script src="manual/fuel-economy.js"></script>
+<script src="manual/ownership-dashboard.js"></script>
 
 
 <!-- CVT MODULES -->
@@ -569,6 +579,7 @@ class="component-viewer-zoom">
 <script src="accessibility.js"></script>
 <script src="support-ui.js"></script>
 <script src="theme.js"></script>
+<script src="sidebar-layout.js"></script>
 <script>
 (() => {
     const modal = document.getElementById('whatsNewModal');

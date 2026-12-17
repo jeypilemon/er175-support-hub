@@ -1,0 +1,77 @@
+/* Ownership & Modification Log — local-first personal logbook */
+.owner-subtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin-bottom:12px;border-bottom:1px solid var(--border);scrollbar-width:thin}
+.owner-subtab{flex:0 0 auto;border:1px solid var(--border);border-radius:999px;padding:9px 13px;background:var(--surface);color:var(--muted);font-size:12px;font-weight:750;cursor:pointer}
+.owner-subtab.active{background:var(--text);border-color:var(--text);color:var(--surface)}
+.owner-panel{min-width:0}
+.owner-log-intro,.owner-log-privacy,.owner-log-card,.owner-entry-form,.owner-log-empty{border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text)}
+.owner-log-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:18px;margin-bottom:12px}
+.owner-log-intro h2{margin:5px 0 6px;font-size:clamp(20px,3vw,26px)}
+.owner-log-intro p{max-width:620px;margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.owner-log-actions{display:flex;flex-wrap:wrap;gap:7px}
+.owner-primary{background:var(--hub-accent,#d92332)!important;border-color:var(--hub-accent,#d92332)!important;color:#fff!important}
+.owner-log-privacy{padding:12px 14px;margin-bottom:14px;background:var(--surface-soft,var(--surface));font-size:12px;line-height:1.55}
+.owner-log-privacy strong{color:var(--text)}
+.owner-log-empty{text-align:center;padding:34px 18px}
+.owner-log-empty-icon{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 10px;border-radius:50%;background:var(--surface-soft,var(--soft));font-size:25px}
+.owner-log-empty h3{margin:0 0 6px;font-size:17px}
+.owner-log-empty p{max-width:440px;margin:0 auto 14px;color:var(--muted);font-size:13px;line-height:1.55}
+.owner-log-summary{display:flex;justify-content:space-between;gap:10px;margin:15px 2px 9px;font-size:12px}
+.owner-log-summary span{color:var(--muted)}
+.owner-log-list{display:grid;gap:10px}
+.owner-log-card{padding:15px}
+.owner-log-card-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.owner-log-category{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--hub-accent,#d92332)}
+.owner-log-date{font-size:11px;color:var(--muted)}
+.owner-log-card h3{margin:7px 0;font-size:15px}
+.owner-log-meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.owner-log-meta span{padding:4px 7px;border-radius:6px;background:var(--surface-soft,var(--soft));font-size:10px;color:var(--muted)}
+.owner-log-card p{margin:6px 0 0;font-size:12px;line-height:1.55;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.owner-log-card p strong{color:var(--text)}
+.owner-log-card-actions{display:flex;gap:12px;margin-top:12px;padding-top:9px;border-top:1px solid var(--border)}
+.owner-log-card-actions button,.owner-form-close{border:0;background:none;color:var(--muted);font-size:11px;font-weight:750;cursor:pointer}
+.owner-log-card-actions button:hover{color:var(--text)}
+.owner-entry-form{padding:16px;margin:12px 0}
+.owner-form-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.owner-form-heading h3{margin:4px 0 0;font-size:17px}
+.owner-form-close{font-size:24px;line-height:1}
+.owner-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.owner-form-grid label{display:grid;gap:6px;min-width:0;font-size:11px;font-weight:750;color:var(--muted)}
+.owner-form-grid input,.owner-form-grid select,.owner-form-grid textarea{width:100%;min-width:0;border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--surface-soft,var(--surface));color:var(--text);font:inherit;font-size:12px}
+.owner-form-grid textarea{resize:vertical}
+.owner-form-wide{grid-column:1/-1}
+.owner-form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+@media(max-width:650px){.owner-log-intro{display:grid;padding:15px}.owner-log-actions{width:100%}.owner-form-grid{grid-template-columns:1fr}.owner-form-wide{grid-column:auto}.owner-log-card{padding:13px}}
+
+/* Maintenance Tracker workspace */
+.tracker-tabs{margin-top:14px}
+.tracker-view-panel{display:grid;gap:12px}
+.tracker-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tracker-metric,.tracker-panel-card{min-width:0;padding:15px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text)}
+.tracker-metric{display:grid;gap:7px}
+.tracker-metric span{font-size:10px;color:var(--muted);font-weight:700}
+.tracker-metric strong{font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere}
+.tracker-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.tracker-section-heading h3{margin:0 0 4px;font-size:15px}
+.tracker-section-heading p{margin:0;color:var(--muted);font-size:11px;line-height:1.45}
+.tracker-odo-form{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tracker-odo-form label{font-size:11px;font-weight:750;color:var(--muted)}
+.tracker-odo-form input,.tracker-schedule-row input,.tracker-custom-fields input{min-width:0;border:1px solid var(--border);border-radius:8px;padding:9px;background:var(--surface-soft,var(--surface));color:var(--text);font:inherit;font-size:12px}
+.tracker-odo-form input{width:150px}
+.tracker-due-row,.tracker-latest{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--border);font-size:12px}
+.tracker-latest{align-items:flex-start;flex-direction:column}
+.tracker-latest span,.tracker-empty-inline{font-size:11px;color:var(--muted);line-height:1.5}
+.tracker-status{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 8px;border-radius:6px;background:var(--surface-soft,var(--soft));color:var(--muted);font-size:10px;font-weight:750}
+.tracker-status.due{background:rgba(217,35,50,.12);color:var(--hub-accent,#d92332)}
+.tracker-status.ok{background:rgba(56,184,121,.12);color:#299b65}
+.tracker-schedule-list{display:grid;gap:8px}
+.tracker-schedule-row{display:grid;grid-template-columns:minmax(150px,1.5fr) repeat(2,minmax(100px,.8fr)) minmax(120px,1fr) auto;align-items:center;gap:9px;padding:10px 0;border-top:1px solid var(--border)}
+.tracker-schedule-name{font-size:12px;font-weight:750}
+.tracker-schedule-name small{display:block;margin-top:3px;color:var(--muted);font-size:9px;font-weight:500}
+.tracker-schedule-row label,.tracker-custom-fields label{display:grid;gap:5px;color:var(--muted);font-size:10px;font-weight:700}
+.tracker-schedule-actions{display:flex;gap:5px;flex-wrap:wrap}
+.tracker-schedule-actions .new-owner-action{padding:7px 9px}
+.tracker-custom-fields{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;align-items:end}
+.tracker-custom-fields input{width:100%}
+.tracker-empty-inline{padding:12px;border-radius:8px;background:var(--surface-soft,var(--surface))}
+@media(max-width:850px){.tracker-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tracker-schedule-row{grid-template-columns:repeat(2,minmax(0,1fr))}.tracker-schedule-name{grid-column:1/-1}.tracker-schedule-row>.tracker-status,.tracker-schedule-actions{grid-column:1/-1}.tracker-custom-fields{grid-template-columns:1fr 1fr}.tracker-custom-fields label:first-child{grid-column:1/-1}}
+@media(max-width:560px){.tracker-metric{padding:12px}.tracker-panel-card{padding:12px}.tracker-section-heading{align-items:flex-start;flex-direction:column}.tracker-odo-form{align-items:stretch}.tracker-odo-form input{flex:1;width:auto}.tracker-custom-fields{grid-template-columns:1fr}.tracker-custom-fields label:first-child{grid-column:auto}.tracker-due-row{align-items:flex-start;flex-direction:column}}

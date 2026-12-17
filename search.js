@@ -10,7 +10,9 @@ function handleGlobalSearch(value){
     // Manual document search
     if(currentTab === "manual"){
 
-        if(searchQuery){
+        if (currentManualSection === "new-owner-checklist") {
+            renderNewOwnerChecklist();
+        } else if(searchQuery){
 
             renderManualSearch();
 
