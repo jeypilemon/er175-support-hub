@@ -288,8 +288,9 @@ function findAutoSuggestion(query) {
 
 function getSuggestion(query) {
     const q = normalizeText(query);
+    const compact = compactSearchText(q);
 
-    return suggestionMap[q] || null;
+    return suggestionMap[q] || suggestionMap[compact] || null;
 }
 
 
