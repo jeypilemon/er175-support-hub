@@ -4,6 +4,9 @@
     const SETTINGS_KEY = "er175FuelSettings:v1";
     let editingId = null;
     let pendingCSV = null;
+    let fuelHistoryPage = 1;
+    let selectedFuelIds = new Set();
+    const FUEL_PAGE_SIZE = 10;
 
     const readLogs = () => {
         try {
@@ -75,7 +78,7 @@
                 <div class="fuel-method-note"><strong>How the calculation works:</strong> Fuel economy is calculated between consecutive full-tank fill-ups. Liters and costs from any partial fill-ups in between are included. The first full tank establishes the starting point; it does not produce a km/L result by itself.</div>
                 <div id="fuelHistory"></div><div id="fuelImportPanel" class="fuel-import-panel" hidden></div>
             </section>
-            <p class="fuel-privacy"><strong>Local data:</strong> Fill-up records and settings are stored only in this browser on this device. Export a JSON backup before clearing browser/site data or moving to another device.</p>
+            <p class="fuel-privacy"><strong>Local Storage / device-only data:</strong> Your fill-up records and settings are saved in this browser on this device only. They are not synced to an online account. Clearing this website's browser data or storage, resetting or uninstalling the browser, or switching devices/browsers can erase or make these records unavailable. Export a JSON backup before clearing data or moving devices.</p>
         `;
         workspace.appendChild(root);
         document.getElementById("fuelAddBtn").addEventListener("click", () => showForm());
@@ -89,8 +92,10 @@
         root.addEventListener("click", event => {
             const edit = event.target.closest("[data-fuel-edit]");
             const remove = event.target.closest("[data-fuel-delete]");
+            const toggleFull = event.target.closest("[data-fuel-toggle-full]");
             if (edit) showForm(edit.dataset.fuelEdit);
             if (remove) deleteEntry(remove.dataset.fuelDelete);
+            if (toggleFull) toggleFullTank(toggleFull.dataset.fuelToggleFull);
         });
         render();
     }
@@ -163,21 +168,36 @@
         saveLogs(readLogs().filter(x=>x.id!==id)); render();
     }
 
+    // Imported records default to partial fills. Owners can classify a record
+    // directly from history without reopening or re-importing the CSV.
+    function toggleFullTank(id) {
+        const logs=readLogs(), index=logs.findIndex(x=>x.id===id);
+        if(index<0)return;
+        if (logs[index].fullTank && !confirm("Are you sure you want to unmark this refill as Full tank? Fuel economy calculations may change.")) return;
+        logs[index]={...logs[index],fullTank:!logs[index].fullTank};
+        try { saveLogs(logs); render(); }
+        catch (_) { alert("Could not update this fuel record. Check available browser storage."); }
+    }
+
     function render() {
         const logs=sortedLogs(), spans=intervals(), totalLiters=logs.reduce((s,x)=>s+num(x.liters),0);
         const totalCost=logs.reduce((s,x)=>s+num(x.totalCost),0);
-        const totalDistance=spans.reduce((s,x)=>s+x.distance,0);
+        // Overall distance is useful as soon as two odometer readings exist;
+        // economy and cost/km remain based only on complete full-to-full intervals.
+        const totalDistance=logs.length>1?Math.max(0,num(logs[logs.length-1].odometer)-num(logs[0].odometer)):0;
+        const measuredDistance=spans.reduce((s,x)=>s+x.distance,0);
         const measuredLiters=spans.reduce((s,x)=>s+x.liters,0);
         const average=measuredLiters>0?totalDistance/measuredLiters:0;
         const best=spans.length?Math.max(...spans.map(x=>x.kmL)):0;
         const worst=spans.length?Math.min(...spans.map(x=>x.kmL)):0;
-        const costPerKm=spans.reduce((s,x)=>s+x.cost,0)/(totalDistance||1);
+        const measuredCost=spans.reduce((s,x)=>s+x.cost,0);
+        const costPerKm=measuredCost/(measuredDistance||1);
         document.getElementById("fuelMetrics").innerHTML = [
             ["Average economy",average?average.toFixed(2)+" km/L":"—","Full-tank intervals only"],
             ["Best economy",best?best.toFixed(2)+" km/L":"—","Best measured interval"],
             ["Worst economy",worst?worst.toFixed(2)+" km/L":"—","Lowest measured interval"],
-            ["Fuel cost / km",totalDistance?money(costPerKm):"—","Measured interval cost"],
-            ["Total distance",totalDistance?totalDistance.toLocaleString("en-PH",{maximumFractionDigits:1})+" km":"—","Across measured intervals"],
+            ["Fuel cost / km",measuredDistance?money(costPerKm):"—","Completed full-tank intervals"],
+            ["Total distance",totalDistance?totalDistance.toLocaleString("en-PH",{maximumFractionDigits:1})+" km":"—","First to latest odometer"],
             ["Total fuel logged",totalLiters.toFixed(2)+" L",logs.length+" fill-up records"],
             ["Total fuel expense",money(totalCost),"All logged fill-ups"],
             ["Measured intervals",String(spans.length),"Between full-tank entries"]
@@ -189,16 +209,25 @@
             return;
         }
         const intervalByEnd=new Map(spans.map(x=>[x.to.id,x]));
-        host.innerHTML='<div class="fuel-history-list">'+logs.slice().reverse().map(entry=>{
-            const span=intervalByEnd.get(entry.id);
-            return `<article class="fuel-log-row">
+        const totalPages=Math.max(1,Math.ceil(logs.length/FUEL_PAGE_SIZE));
+        fuelHistoryPage=Math.min(Math.max(1,fuelHistoryPage),totalPages);
+        const pageLogs=logs.slice().reverse().slice((fuelHistoryPage-1)*FUEL_PAGE_SIZE,fuelHistoryPage*FUEL_PAGE_SIZE);
+        const allFull=logs.length>0 && logs.every(entry=>entry.fullTank);
+        host.innerHTML=`
+            <div class="fuel-bulk-toolbar"><label><input type="checkbox" id="fuelSelectAll" ${selectedFuelIds.size===logs.length && logs.length?"checked":""}> Select all records</label><button type="button" class="fuel-btn fuel-btn-primary" id="fuelMarkSelected" ${allFull?"disabled":""}>Mark selected as full tank</button><span>${logs.filter(entry=>entry.fullTank).length} of ${logs.length} marked full</span></div>
+            <div class="fuel-history-list">${pageLogs.map(entry=>{
+                const span=intervalByEnd.get(entry.id);
+                return `<article class="fuel-log-row"><div class="fuel-log-select"><input type="checkbox" data-fuel-select="${escapeHTML(entry.id)}" aria-label="Select refill from ${dateLabel(entry.date)}" ${selectedFuelIds.has(entry.id)?"checked":""}></div>
                 <div class="fuel-log-main"><div class="fuel-log-title"><strong>${dateLabel(entry.date)}</strong><span class="fuel-tank-tag ${entry.fullTank?"is-full":""}">${entry.fullTank?"Full tank":"Partial fill"}</span></div>
-                <div class="fuel-log-meta"><span>${num(entry.odometer).toLocaleString("en-PH")} km</span><span>${num(entry.liters).toFixed(2)} L</span><span>${money(entry.pricePerLiter)}/L</span><span>${money(entry.totalCost)}</span></div>
-                ${entry.notes?`<p>${escapeHTML(entry.notes)}</p>`:""}
-                ${span?`<div class="fuel-interval-result"><strong>${span.kmL.toFixed(2)} km/L</strong><span>${span.distance.toLocaleString("en-PH")} km over ${span.liters.toFixed(2)} L · ${money(span.cost/span.distance)}/km</span></div>`:""}
-                </div><div class="fuel-row-actions"><button type="button" data-fuel-edit="${escapeHTML(entry.id)}">Edit</button><button type="button" data-fuel-delete="${escapeHTML(entry.id)}">Delete</button></div>
-            </article>`;
-        }).join("")+'</div>';
+                <div class="fuel-log-meta"><span>${num(entry.odometer).toLocaleString("en-PH")} km</span><span>${num(entry.liters).toFixed(2)} L</span><span>${money(entry.pricePerLiter)}/L</span><span>${money(entry.totalCost)}</span></div>${entry.notes?`<p>${escapeHTML(entry.notes)}</p>`:""}${span?`<div class="fuel-interval-result"><strong>${span.kmL.toFixed(2)} km/L</strong><span>${span.distance.toLocaleString("en-PH")} km over ${span.liters.toFixed(2)} L · ${money(span.cost/span.distance)}/km</span></div>`:""}
+                </div><div class="fuel-row-actions"><button type="button" data-fuel-toggle-full="${escapeHTML(entry.id)}">${entry.fullTank?"Unmark full":"Mark full tank"}</button><button type="button" data-fuel-edit="${escapeHTML(entry.id)}">Edit</button><button type="button" data-fuel-delete="${escapeHTML(entry.id)}">Delete</button></div></article>`;
+            }).join("")}</div>
+            ${totalPages>1?`<div class="fuel-pagination"><button type="button" data-fuel-page="${fuelHistoryPage-1}" ${fuelHistoryPage===1?"disabled":""}>← Previous</button><span>Page ${fuelHistoryPage} of ${totalPages} · ${logs.length} records</span><button type="button" data-fuel-page="${fuelHistoryPage+1}" ${fuelHistoryPage===totalPages?"disabled":""}>Next →</button></div>`:`<div class="fuel-pagination"><span>Showing all ${logs.length} records</span></div>`}
+        `;
+        host.querySelector("#fuelSelectAll")?.addEventListener("change",event=>{selectedFuelIds=event.target.checked?new Set(logs.map(entry=>entry.id)):new Set();host.querySelectorAll("[data-fuel-select]").forEach(input=>input.checked=event.target.checked);});
+        host.querySelectorAll("[data-fuel-select]").forEach(input=>input.addEventListener("change",()=>{if(input.checked)selectedFuelIds.add(input.dataset.fuelSelect);else selectedFuelIds.delete(input.dataset.fuelSelect);const master=host.querySelector("#fuelSelectAll");if(master)master.checked=selectedFuelIds.size===logs.length;}));
+        host.querySelector("#fuelMarkSelected")?.addEventListener("click",()=>{const selected=[...selectedFuelIds];if(!selected.length){alert("Select at least one refill first.");return;}const selectedSet=new Set(selected);try{saveLogs(readLogs().map(entry=>selectedSet.has(entry.id)?{...entry,fullTank:true}:entry));selectedFuelIds.clear();render();}catch(_){alert("Could not update selected fuel records. Check available browser storage.");}});
+        host.querySelectorAll("[data-fuel-page]").forEach(button=>button.addEventListener("click",()=>{fuelHistoryPage=Number(button.dataset.fuelPage)||1;render();document.getElementById("fuelHistory")?.scrollIntoView({behavior:"smooth",block:"start"});}));
     }
 
     function quickCalculate(event) {
@@ -237,10 +266,10 @@
     const normalizeHeader = value => String(value ?? "").toLowerCase().replace(/\([^)]*\)/g," ").replace(/[^a-z0-9]+/g,"");
     const CSV_ALIASES = {
         date:["date","datetime","timestamp","filldate","fillupdate","refuelingdate","transactiondate","createdat"],
-        odometer:["odometer","odometerkm","mileage","mileagekm","currentodometer","odometerreading","vehiclemileage","totaldistance"],
-        liters:["liters","litre","litres","fuel","fueladded","fuelamount","fuelvolume","volume","quantity","quantityliters","refueled","refuelled"],
-        price:["priceperliter","priceperlitre","fuelpriceperliter","unitprice","priceperunit","priceperl","priceperlphp","priceperliterphp","literprice","litreprice","fuelunitprice"],
-        total:["totalcost","totalprice","amountpaid","fuelcost","cost","total","amount","totalamount","transactiontotal"],
+        odometer:["odo","odometer","odometerkm","odometerreadingkm","mileage","mileagekm","currentodometer","odometerreading","vehiclemileage","totaldistance"],
+        liters:["liters","litre","litres","fuel","fueladded","fuelamount","fuelvolume","volume","vol","quantity","quantityliters","refueled","refuelled"],
+        price:["priceperliter","priceperlitre","fuelpriceperliter","unitprice","unitpricephp","priceperunit","priceperl","priceperlphp","priceperliterphp","literprice","litreprice","fuelunitprice"],
+        total:["totalcost","totalcostphp","totalprice","amountpaid","fuelcost","cost","total","amount","totalamount","transactiontotal"],
         full:["fulltank","isfulltank","tankfull","fullfill","fullfillup","filltype","refueltype","tankstatus"],
         notes:["notes","note","comment","comments","station","location","description"]
     };
@@ -331,7 +360,7 @@
         const result=mapCSVRows(), required=["date","odometer","liters"];
         const missing=required.filter(field=>pendingCSV.mapping[field]==="");
         panel.querySelector("#fuelImportSummary").innerHTML='<strong>'+result.valid.length+' ready to import</strong> · '+result.invalid+' invalid row(s) · '+result.duplicates+' duplicate(s) skipped'+(missing.length?'<p class="fuel-import-warning">Map the required columns: '+missing.map(x=>x==="date"?"Date":x==="odometer"?"Odometer":"Fuel added").join(", ")+'.</p>':'');
-        panel.querySelector("#fuelImportPreview").innerHTML=result.valid.length?'<div class="fuel-import-table-wrap"><table><thead><tr><th>Date</th><th>Odometer</th><th>Liters</th><th>Price/L</th><th>Full tank</th></tr></thead><tbody>'+result.valid.slice(0,5).map(x=>'<tr><td>'+escapeHTML(x.date)+'</td><td>'+x.odometer.toLocaleString("en-PH")+'</td><td>'+x.liters.toFixed(2)+'</td><td>'+money(x.pricePerLiter)+'</td><td>'+(x.fullTank?"Yes":"No")+'</td></tr>').join("")+'</tbody></table></div>':'<p>No valid records detected. Check the column mapping and CSV contents.</p>';
+        panel.querySelector("#fuelImportPreview").innerHTML=result.valid.length?'<div class="fuel-import-table-wrap"><table><thead><tr><th>Date</th><th>Odometer</th><th>Liters</th><th>Price/L</th><th>Full tank</th></tr></thead><tbody>'+result.valid.slice(0,5).map(x=>'<tr><td>'+escapeHTML(x.date)+'</td><td>'+x.odometer.toLocaleString("en-PH")+'</td><td>'+x.liters.toFixed(2)+'</td><td>'+money(x.pricePerLiter)+'</td><td>'+(x.fullTank?"Yes":"No")+'</td></tr>').join("")+'</tbody></table></div><p class="fuel-import-hint">Imported rows are marked as partial fills unless your CSV has a recognized full-tank column. After importing, use <strong>Mark full tank</strong> beside each confirmed full-tank record. You can change this anytime.</p>':'<p>No valid records detected. Check the column mapping and CSV contents.</p>';
         const button=panel.querySelector("#fuelImportConfirm"); button.disabled=!result.valid.length||missing.length>0; button.textContent="Import "+result.valid.length+" valid record(s)";
     }
     function commitCSVImport() {
@@ -341,7 +370,7 @@
             const latestPrice=result.valid.slice().reverse().find(x=>x.pricePerLiter>0)?.pricePerLiter;
             if(latestPrice)localStorage.setItem(SETTINGS_KEY,JSON.stringify({...readSettings(),lastPrice:latestPrice}));
             closeCSVImport(); render();
-            alert("Imported "+result.valid.length+" fuel record(s). "+result.duplicates+" duplicate(s) and "+result.invalid+" invalid row(s) were skipped.");
+            alert("Imported "+result.valid.length+" fuel record(s). "+result.duplicates+" duplicate(s) and "+result.invalid+" invalid row(s) were skipped. Imported records default to partial fills unless a full-tank column was mapped. Use Mark full tank in the history for confirmed full fills.");
         }catch(error){alert("Could not save imported records. Check available browser storage.");}
     }
     function closeCSVImport() {

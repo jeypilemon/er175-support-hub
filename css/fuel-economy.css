@@ -81,3 +81,22 @@
 #fuelImportConfirm:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:700px){.fuel-import-mapping{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.fuel-import-mapping{grid-template-columns:1fr}}
+
+.fuel-import-hint{margin:9px 0 0;padding:9px 10px;border-radius:8px;background:var(--surface-soft,var(--surface));color:var(--muted);font-size:10px;line-height:1.55}
+.fuel-import-hint strong{color:var(--text)}
+
+
+/* Fuel history bulk selection and pagination */
+.fuel-bulk-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border);margin-bottom:4px}
+.fuel-bulk-toolbar label{display:flex;align-items:center;gap:7px;color:var(--text);font-size:11px;font-weight:700}
+.fuel-bulk-toolbar>span{margin-left:auto;color:var(--muted);font-size:10px}
+.fuel-log-select{display:flex;align-items:flex-start;padding-top:4px}
+.fuel-log-select input,.fuel-bulk-toolbar input{accent-color:var(--hub-accent,#d92332);width:15px;height:15px}
+.fuel-pagination,.tracker-pagination{display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 0;color:var(--muted);font-size:11px}
+.fuel-pagination button,.tracker-pagination button{border:1px solid var(--border);border-radius:7px;padding:7px 11px;background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.fuel-pagination button:disabled,.tracker-pagination button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:560px){.fuel-bulk-toolbar{align-items:flex-start}.fuel-bulk-toolbar>span{width:100%;margin-left:22px}.fuel-log-row{gap:8px}.fuel-pagination,.tracker-pagination{gap:7px;flex-wrap:wrap}}
+
+/* Remove repeated section masthead; keep tracker actions visible */
+.fuel-hero>div:first-child{display:none}
+.fuel-hero{padding-top:0;padding-bottom:10px;border:0;background:transparent;box-shadow:none}

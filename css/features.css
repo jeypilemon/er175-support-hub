@@ -620,3 +620,6 @@ body.explainer-modal-open { overflow: hidden; }
 @media (max-width: 620px) { .most-searched-section { padding: 12px; margin: 10px 0 16px; } .most-searched-grid { grid-template-columns: 1fr; } .most-searched-card { padding: 9px; } }
 
 
+
+/* CVT Tuner title is already provided by the parent workspace tab */
+.cvt-container>h2:first-child,.cvt-container>.cvt-sub{display:none}
