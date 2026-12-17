@@ -55,6 +55,7 @@
 
         const setActive = key => {
             shell.classList.toggle("er175-owner-mode", ["checklist", "tracker", "fuel"].includes(key));
+            shell.classList.toggle("er175-fuel-mode", key === "fuel");
             shell.querySelectorAll("[data-er175-nav]").forEach(button => {
                 const active = button.dataset.er175Nav === key;
                 button.classList.toggle("active", active);
