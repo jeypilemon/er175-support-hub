@@ -164,6 +164,18 @@
                 const result = originalSwitchTab.apply(this, arguments);
                 const key = ({ aftermarket: "parts", oem: "parts", manual: "manual", troubleshoot: "guides", diagnostics: "diagnostics", cvt: "cvt" })[tab];
                 if (key) setActive(key);
+
+                // In Parts Finder, put search first so users can search before browsing categories.
+                // Preserve the existing order in the other sections.
+                const searchBox = workspace.querySelector(".search-box");
+                const categoryChips = workspace.querySelector(".chips-wrapper");
+                if (searchBox && categoryChips) {
+                    if (tab === "aftermarket" || tab === "oem") {
+                        workspace.insertBefore(searchBox, categoryChips);
+                    } else {
+                        workspace.insertBefore(categoryChips, searchBox);
+                    }
+                }
                 return result;
             };
         }
