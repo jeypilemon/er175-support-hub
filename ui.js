@@ -390,6 +390,11 @@ function updateSearchPlaceholder(){
                 "Search engine components...";
                 break;
 
+            case "new-owner-checklist":
+                search.placeholder =
+                "Search checklist items...";
+                break;
+
             case "efi":
                 search.placeholder =
                 "Search symptoms or error codes...";
@@ -576,6 +581,13 @@ function resetFilters() {
     }
 
     if (currentTab === "manual") {
+
+        if (currentManualSection === "new-owner-checklist") {
+            renderManualChips();
+            render();
+            openManualSection("new-owner-checklist");
+            return;
+        }
 
         currentManualSection = "specs";
 
