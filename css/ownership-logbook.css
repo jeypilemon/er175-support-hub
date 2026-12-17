@@ -92,3 +92,7 @@
 .tracker-csv-table-wrap select{max-width:140px;padding:6px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font:inherit}
 .tracker-csv-count{margin:9px 0 0}
 @media(max-width:560px){.tracker-history-actions{width:100%}.tracker-history-actions button{flex:1}.tracker-csv-import{padding:10px}}
+
+
+/* Maintenance history pagination */
+.tracker-pagination{border-top:1px solid var(--border);margin-top:10px}
