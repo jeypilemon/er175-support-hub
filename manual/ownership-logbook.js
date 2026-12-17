@@ -6,6 +6,7 @@ const ER175_LOGBOOK_STORE = "entries";
 const ER175_LOGBOOK_VERSION = 1;
 const ER175_TRACKER_SCHEDULE_KEY = "er175MaintenanceSchedule:v1";
 const ER175_TRACKER_ODO_KEY = "er175MaintenanceOdometer:v1";
+let maintenanceHistoryPage = 1;
 window.er175OwnerView = window.er175OwnerView || "checklist";
 window.er175TrackerView = window.er175TrackerView || "overview";
 
