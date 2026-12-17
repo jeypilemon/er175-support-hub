@@ -367,3 +367,62 @@ body.er175-category-picker-open{overflow:hidden}
  .er175-category-option{padding:11px 10px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.er175-category-sheet{animation:none}}
+
+
+/* Desktop retains the original full category list and trending presentation.
+   The compact category picker is intentionally a mobile-only interaction. */
+@media(min-width:901px){
+ .er175-app-shell.er175-parts-mode .popular-searches{
+  margin:8px 0 10px!important;padding:10px 12px!important;
+  border:1px solid var(--border)!important;border-radius:12px!important;
+  background:var(--surface)!important;
+ }
+ .er175-app-shell.er175-parts-mode .popular-searches .trending-heading{margin:0 0 8px!important}
+ .er175-app-shell.er175-parts-mode .popular-searches .trending-heading .search-suggestion-heading{
+  color:var(--text)!important;font-size:inherit!important;letter-spacing:normal;
+ }
+ .er175-app-shell.er175-parts-mode .popular-searches .trending-heading .search-suggestion-heading::before{
+  font-size:inherit;animation:trendingFlame 1.8s ease-in-out infinite!important;
+ }
+ .er175-app-shell.er175-parts-mode .popular-searches .trending-chip{
+  padding:6px 11px!important;border:1px solid var(--border)!important;
+  background:var(--surface-soft)!important;color:var(--text)!important;
+  font-size:inherit!important;
+ }
+ .er175-app-shell.er175-parts-mode .popular-searches .trending-chip .search-suggestion-icon{
+  width:21px!important;height:21px!important;flex-basis:21px!important;
+  background:color-mix(in srgb,var(--hub-accent) 16%,transparent)!important;
+  color:var(--hub-accent)!important;font-size:.76rem!important;line-height:21px!important;
+ }
+ .er175-app-shell.er175-parts-mode .popular-searches .trending-chip .search-suggestion-copy strong{
+  color:var(--text)!important;font-size:.86rem!important;
+ }
+ .er175-app-shell.er175-parts-mode .popular-searches .trending-chip.trending-rank-1{
+  border-color:color-mix(in srgb,#ff6a32 65%,var(--border))!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,#ff6a32 13%,transparent),0 0 13px color-mix(in srgb,#ff6a32 15%,transparent)!important;
+ }
+ .er175-app-shell.er175-parts-mode .popular-searches .trending-chip.trending-rank-1 .search-suggestion-icon{
+  background:linear-gradient(145deg,#ffb347,#f04a2d)!important;color:#171717!important;
+ }
+ .er175-app-shell.er175-parts-mode .chips-wrapper{
+  display:block!important;margin:0 0 14px!important;padding:14px 4px 4px!important;
+  border:0!important;
+ }
+ .er175-app-shell.er175-parts-mode #chips{
+  display:flex!important;flex-wrap:wrap!important;overflow:visible!important;
+  gap:7px!important;padding:0!important;
+ }
+ .er175-app-shell.er175-parts-mode #chips>button{
+  min-height:initial!important;padding:10px 16px!important;
+  border:1px solid var(--border)!important;border-radius:999px!important;
+  background:var(--surface)!important;color:var(--text)!important;
+  font-size:14px!important;
+ }
+ .er175-app-shell.er175-parts-mode #chips>button.active{
+  border-color:var(--accent)!important;
+  background:color-mix(in srgb,var(--accent) 10%,var(--surface))!important;
+  color:var(--accent)!important;
+ }
+ .er175-app-shell.er175-parts-mode #chips>button.er175-category-more{display:none!important}
+ .er175-app-shell.er175-parts-mode .chips-next{display:none!important}
+}
