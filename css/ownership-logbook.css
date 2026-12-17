@@ -96,3 +96,7 @@
 
 /* Maintenance history pagination */
 .tracker-pagination{border-top:1px solid var(--border);margin-top:10px}
+
+/* The parent workspace already supplies the Maintenance Tracker title */
+.owner-log-intro>div:first-child{display:none}
+.owner-log-intro{padding-top:0;padding-bottom:10px;border:0;background:transparent;box-shadow:none}
