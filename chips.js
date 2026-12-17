@@ -157,17 +157,27 @@ function renderChips() {
     let cats = [];
     if (currentTab === "aftermarket" || currentTab === "oem") {
         cats = getPartsCategories();
-        const visible = cats.slice(0, 4);
-        const selectedIsHidden = currentCategory !== "All" && !visible.includes(currentCategory);
-        const activeCategory = selectedIsHidden ? [currentCategory] : [];
-        const shown = ["All", ...activeCategory, ...visible.filter(category => !activeCategory.includes(category))];
-        chips.innerHTML = shown.map(category => `
-            <button class="${category === currentCategory ? "active" : ""}" onclick="setCategory('${escapeHTML(category).replace(/'/g, "&#39;")}')">${escapeHTML(category)}</button>
-        `).join("") + `
-            <button type="button" class="er175-category-more" onclick="openER175CategoryPicker()" aria-haspopup="dialog">
-                More <span aria-hidden="true">⌄</span>
-            </button>`;
-        chips.dataset.categoryMode = "parts";
+        const isMobile = window.matchMedia("(max-width: 900px)").matches;
+
+        if (isMobile) {
+            const visible = cats.slice(0, 4);
+            const selectedIsHidden = currentCategory !== "All" && !visible.includes(currentCategory);
+            const activeCategory = selectedIsHidden ? [currentCategory] : [];
+            const shown = ["All", ...activeCategory, ...visible.filter(category => !activeCategory.includes(category))];
+            chips.innerHTML = shown.map(category => `
+                <button class="${category === currentCategory ? "active" : ""}" onclick="setCategory('${escapeHTML(category).replace(/'/g, "&#39;")}')">${escapeHTML(category)}</button>
+            `).join("") + `
+                <button type="button" class="er175-category-more" onclick="openER175CategoryPicker()" aria-haspopup="dialog">
+                    More <span aria-hidden="true">⌄</span>
+                </button>`;
+            chips.dataset.categoryMode = "mobile";
+        } else {
+            const allCategories = ["All", ...cats];
+            chips.innerHTML = allCategories.map(category => `
+                <button class="${category === currentCategory ? "active" : ""}" onclick="setCategory('${escapeHTML(category).replace(/'/g, "&#39;")}')">${escapeHTML(category)}</button>
+            `).join("");
+            chips.dataset.categoryMode = "desktop";
+        }
     } else {
         if (currentTab === "troubleshoot") cats = troubleshootData.flatMap(p => (p["Tags"] || "").split(","));
         cats = [...new Set(cats.filter(Boolean).map(category => String(category).trim()))].sort((a,b) => a.localeCompare(b));
