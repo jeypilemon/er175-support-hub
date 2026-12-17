@@ -30,8 +30,7 @@
                 <div class="er175-nav-label er175-garage-label">MY GARAGE</div>
                 <nav class="er175-side-nav">
                     <button type="button" class="er175-nav-item" data-er175-nav="checklist"><span class="er175-nav-icon">☑</span><span>New Owner Checklist</span></button>
-                    <button type="button" class="er175-nav-item" data-er175-nav="tracker" disabled aria-disabled="true"><span class="er175-nav-icon">◷</span><span>Maintenance Tracker</span><small>SOON</small></button>
-                    <button type="button" class="er175-nav-item" data-er175-nav="logbook"><span class="er175-nav-icon">▣</span><span>Ownership Logbook</span></button>
+                    <button type="button" class="er175-nav-item" data-er175-nav="tracker"><span class="er175-nav-icon">◷</span><span>Maintenance Tracker</span></button>
                 </nav>
                 <div class="er175-sidebar-footer"><span class="er175-sidebar-status"></span> Personal data stays on this device</div>
             </aside>
@@ -49,11 +48,11 @@
         const titles = {
             parts: "Parts Finder", manual: "Owner's Manual", guides: "DIY Guides",
             diagnostics: "Diagnostics", cvt: "CVT Tuner",
-            checklist: "New Owner Checklist", logbook: "Ownership & Modification Log"
+            checklist: "New Owner Checklist", tracker: "Maintenance Tracker"
         };
 
         const setActive = key => {
-            shell.classList.toggle("er175-owner-mode", ["checklist", "logbook"].includes(key));
+            shell.classList.toggle("er175-owner-mode", ["checklist", "tracker"].includes(key));
             shell.querySelectorAll("[data-er175-nav]").forEach(button => {
                 const active = button.dataset.er175Nav === key;
                 button.classList.toggle("active", active);
@@ -79,7 +78,7 @@
                 const key = button.dataset.er175Nav;
                 if (button.disabled) return;
                 if (key === "checklist") return goToOwnerTool("checklist");
-                if (key === "logbook") return goToOwnerTool("logbook");
+                if (key === "tracker") return goToOwnerTool("tracker");
                 const tabs = { parts: "aftermarket", manual: "manual", guides: "troubleshoot", diagnostics: "diagnostics", cvt: "cvt" };
                 if (tabs[key] && typeof switchTab === "function") {
                     window.er175OwnerView = "checklist";
