@@ -239,8 +239,8 @@
         date:["date","datetime","timestamp","filldate","fillupdate","refuelingdate","transactiondate","createdat"],
         odometer:["odometer","odometerkm","mileage","mileagekm","currentodometer","odometerreading","vehiclemileage","totaldistance"],
         liters:["liters","litre","litres","fuel","fueladded","fuelamount","fuelvolume","volume","quantity","quantityliters","refueled","refuelled"],
-        price:["priceperliter","priceperlitre","fuelpriceperliter","unitprice","priceperunit","priceperl","literprice","litreprice"],
-        total:["totalcost","totalprice","amountpaid","fuelcost","cost","total","amount"],
+        price:["priceperliter","priceperlitre","fuelpriceperliter","unitprice","priceperunit","priceperl","priceperlphp","priceperliterphp","literprice","litreprice","fuelunitprice"],
+        total:["totalcost","totalprice","amountpaid","fuelcost","cost","total","amount","totalamount","transactiontotal"],
         full:["fulltank","isfulltank","tankfull","fullfill","fullfillup","filltype","refueltype","tankstatus"],
         notes:["notes","note","comment","comments","station","location","description"]
     };
