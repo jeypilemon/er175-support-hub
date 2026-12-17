@@ -268,7 +268,7 @@ async function renderER175HistoryView(host, entries) {
     filtered.sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.updatedAt || 0) - (a.updatedAt || 0));
     host.innerHTML = `
         <section class="tracker-panel-card">
-            <div class="tracker-section-heading"><div><h3>Maintenance history &amp; modifications</h3><p>Completed services, repairs, replacements, upgrades, and other changes to your motorcycle.</p></div><button class="new-owner-action owner-primary" type="button" id="trackerAddHistory">＋ Add Record</button></div>
+            <div class="tracker-section-heading"><div><h3>Maintenance history &amp; modifications</h3><p>Completed services, repairs, replacements, upgrades, and other changes to your motorcycle.</p></div><div class="tracker-history-actions"><button class="new-owner-action" type="button" id="trackerImportCSV">↑ Import CSV</button><input type="file" id="trackerImportCSVFile" accept=".csv,text/csv" hidden><button class="new-owner-action owner-primary" type="button" id="trackerAddHistory">＋ Add Record</button></div></div><div id="trackerCSVImportPanel" class="tracker-csv-import" hidden></div>
             ${filtered.length ? `<div class="owner-log-summary"><strong>${filtered.length} of ${entries.length} records</strong><span>Newest first</span></div><div class="owner-log-list">${filtered.map(entry => `
                 <article class="owner-log-card">
                     <div class="owner-log-card-top"><span class="owner-log-category">${escapeHTML(er175GetRecordType(entry))} · ${escapeHTML(entry.category || "General")}</span><span class="owner-log-date">${escapeHTML(er175FormatDate(entry.date))}</span></div>
@@ -286,6 +286,8 @@ async function renderER175HistoryView(host, entries) {
         </section>
     `;
     document.getElementById("trackerAddHistory")?.addEventListener("click", () => renderER175MaintenanceForm());
+    document.getElementById("trackerImportCSV")?.addEventListener("click", () => document.getElementById("trackerImportCSVFile")?.click());
+    document.getElementById("trackerImportCSVFile")?.addEventListener("change", handleER175ServiceCSV);
     document.getElementById("trackerFirstRecord")?.addEventListener("click", () => renderER175MaintenanceForm());
     host.querySelectorAll("[data-edit-record]").forEach(button => button.addEventListener("click", () => {
         const entry = filtered.find(item => item.id === button.dataset.editRecord);
@@ -357,6 +359,52 @@ function renderER175MaintenanceForm(existing = null) {
         } catch (error) { alert(error.message || "Could not save record."); }
     });
 }
+
+
+/* Import service/maintenance/upgrade rows from the owner's CSV. Fuel rows remain in Fuel Economy. */
+function er175CSVHeader(v){return String(v??"").toLowerCase().replace(/\([^)]*\)/g," ").replace(/[^a-z0-9]+/g,"");}
+function er175CSVDate(v){
+ const s=String(v??"").trim();if(!s)return "";
+ if(/^\d{4}-\d{1,2}-\d{1,2}/.test(s)){const d=new Date(s);return Number.isNaN(d.getTime())?"":s.slice(0,10);}
+ const m=s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
+ if(m){const a=+m[1],b=+m[2];let y=+m[3];if(y<100)y+=y<50?2000:1900;const mo=a>12?b:a,day=a>12?a:b,d=new Date(y,mo-1,day);return d.getFullYear()===y&&d.getMonth()===mo-1&&d.getDate()===day?y+"-"+String(mo).padStart(2,"0")+"-"+String(day).padStart(2,"0"):"";}
+ const d=new Date(s);return Number.isNaN(d.getTime())?"":d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function er175CSVNumber(v){const n=Number(String(v??"").replace(/[₱$€,\\s]/g,"").replace(/[^0-9.\\-]/g,""));return Number.isFinite(n)?n:0;}
+function er175ClassifyService(type,notes){const s=(String(type||"")+" "+String(notes||"")).toLowerCase();if(/upgrade|modif|accessor|install|add-on/.test(s))return "Modification";if(/repair|repaired|fix|troubleshoot/.test(s))return "Repair";if(/replace|replacement|changed|new part/.test(s))return "Replacement";if(/inspect|check|diagnos/.test(s))return "Inspection";if(/other/.test(s))return "Other";return "Maintenance";}
+let er175PendingServiceCSV=null;
+function handleER175ServiceCSV(event){
+ const file=event.target.files?.[0];event.target.value="";if(!file)return;
+ if(file.size>10*1024*1024){alert("CSV file is larger than 10 MB.");return;}
+ if(typeof Papa==="undefined"||typeof Papa.parse!=="function"){alert("CSV parser is unavailable. Reload the page and try again.");return;}
+ Papa.parse(file,{header:true,skipEmptyLines:"greedy",dynamicTyping:false,complete:r=>{
+  const headers=r.meta.fields||[],norm=headers.map(er175CSVHeader),find=a=>norm.findIndex(x=>a.includes(x));
+  const map={type:find(["type","recordtype","category","servicecategory"]),date:find(["date","datetime","timestamp","servicedate","transactiondate"]),odo:find(["odo","odometer","mileage","odometerkm"]),cost:find(["totalcost","totalcostphp","cost","amount","amountpaid","total"]),notes:find(["notes","note","description","details","activity","item","servicedetails"])};
+  if(map.date<0||map.cost<0||map.notes<0){alert("Required columns not detected. CSV needs Date, Total Cost, and Notes/Description.");return;}
+  er175PendingServiceCSV={fileName:file.name,headers,rows:r.data||[],map};renderER175ServiceCSVPreview();
+ },error:e=>alert("Could not read CSV: "+e.message)});
+}
+function renderER175ServiceCSVPreview(){
+ const panel=document.getElementById("trackerCSVImportPanel");if(!panel||!er175PendingServiceCSV)return;
+ const p=er175PendingServiceCSV,get=(row,k)=>p.map[k]>=0?String(row[p.headers[p.map[k]]]??"").trim():"";
+ const rows=p.rows.map((row,index)=>{const type=get(row,"type"),notes=get(row,"notes"),fuel=/^(fuel|refuel|gasoline)$/i.test(type),service=!type||/service|maintenance|repair|replace|upgrade|modif|inspection|other/i.test(type);return {index,type,notes,date:er175CSVDate(get(row,"date")),odo:er175CSVNumber(get(row,"odo")),cost:er175CSVNumber(get(row,"cost")),fuel,service,recordType:er175ClassifyService(type,notes)};}).filter(x=>x.service&&!x.fuel&&x.notes);
+ const valid=rows.filter(x=>x.date),skipped=p.rows.length-valid.length;
+ panel.hidden=false;
+ panel.innerHTML='<div class="tracker-csv-heading"><div><strong>Import service history</strong><small>'+escapeHTML(p.fileName)+' · '+p.rows.length+' CSV rows</small></div><button type="button" class="owner-form-close" id="trackerCSVClose" aria-label="Close import">×</button></div><p class="tracker-csv-note">Fuel rows are skipped. Notes are preserved in the imported record details. Review the suggested record type before importing.</p><div class="tracker-csv-table-wrap"><table><thead><tr><th>Date</th><th>Odometer</th><th>Expense</th><th>Record type</th><th>Notes / activity</th></tr></thead><tbody>'+valid.slice(0,30).map(x=>'<tr><td>'+escapeHTML(x.date)+'</td><td>'+(x.odo?x.odo.toLocaleString("en-PH")+" km":"—")+'</td><td>'+escapeHTML(er175Money(x.cost)||"₱0")+'</td><td><select data-service-type="'+x.index+'">'+["Maintenance","Repair","Replacement","Modification","Inspection","Other"].map(v=>'<option '+(v===x.recordType?"selected":"")+'>'+v+'</option>').join("")+'</select></td><td>'+escapeHTML(x.notes)+'</td></tr>').join("")+'</tbody></table></div><p class="tracker-csv-count">'+valid.length+' service record(s) ready · '+skipped+' row(s) skipped or missing required data. Preview limited to 30 rows.</p><div class="owner-form-actions"><button type="button" class="new-owner-action owner-primary" id="trackerCSVConfirm" '+(!valid.length?"disabled":"")+'>Import '+valid.length+' record(s)</button><button type="button" class="new-owner-action" id="trackerCSVCancel">Cancel</button></div>';
+ panel.querySelector("#trackerCSVClose").addEventListener("click",closeER175ServiceCSV);panel.querySelector("#trackerCSVCancel").addEventListener("click",closeER175ServiceCSV);panel.querySelector("#trackerCSVConfirm").addEventListener("click",()=>commitER175ServiceCSV(valid));
+}
+async function commitER175ServiceCSV(rows){
+ const panel=document.getElementById("trackerCSVImportPanel"),overrides=new Map([...panel.querySelectorAll("[data-service-type]")].map(x=>[+x.dataset.serviceType,x.value]));
+ try{
+  const existing=await getER175LogbookEntries(),seen=new Set(existing.map(e=>[e.date,e.odometer,e.activity,e.cost].join("|")));let imported=0,duplicates=0;
+  for(const r of rows){const recordType=overrides.get(r.index)||r.recordType,activity=r.notes.slice(0,120),key=[r.date,r.odo||"",activity,r.cost].join("|");if(seen.has(key)){duplicates++;continue;}seen.add(key);
+   await putER175LogbookEntry({id:er175MakeId(),date:r.date,odometer:r.odo||"",recordType,category:"General",serviceItem:"",type:recordType,activity,parts:"",cost:r.cost,details:r.notes,createdAt:Date.now()+r.index,updatedAt:Date.now()});
+   if(r.odo>Number(getER175CurrentOdometer()||0))saveER175CurrentOdometer(String(r.odo));imported++;
+  }
+  closeER175ServiceCSV();await renderER175TrackerView("history");alert("Imported "+imported+" service record(s). "+duplicates+" duplicate(s) skipped. Fuel rows were skipped.");window.openER175OwnershipDashboard?.();
+ }catch(e){alert(e.message||"Could not import service records.");}
+}
+function closeER175ServiceCSV(){const p=document.getElementById("trackerCSVImportPanel");if(p){p.hidden=true;p.innerHTML="";}er175PendingServiceCSV=null;}
 
 async function exportER175MaintenanceBackup() {
     try {
