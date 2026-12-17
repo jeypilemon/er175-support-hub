@@ -170,7 +170,7 @@
  bottom:auto!important;
  left:50%!important;
  z-index:100200!important;
- max-width:min( min(440px, calc(100vw - 32px)) )!important;
+ max-width:min(440px, calc(100vw - 32px))!important;
  width:max-content;
  padding:13px 20px!important;
  border:1px solid color-mix(in srgb,var(--accent) 28%,var(--border))!important;
