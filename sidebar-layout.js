@@ -105,6 +105,9 @@
             shell.classList.toggle("er175-owner-mode", ["checklist", "tracker", "fuel", "dashboard"].includes(key));
             shell.classList.toggle("er175-dashboard-mode", key === "dashboard");
             shell.classList.toggle("er175-fuel-mode", key === "fuel");
+            mobileNav.querySelectorAll("[data-mobile-target]").forEach(button => button.classList.toggle("active", button.dataset.mobileTarget === key));
+            const moreActive = ["cvt", "dashboard", "checklist", "tracker", "fuel"].includes(key);
+            mobileNav.querySelector("[data-mobile-more]").classList.toggle("active", moreActive);
             shell.querySelectorAll("[data-er175-nav]").forEach(button => {
                 const active = button.dataset.er175Nav === key;
                 button.classList.toggle("active", active);
