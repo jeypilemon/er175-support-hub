@@ -84,3 +84,11 @@ body.troubleshoot-guide-open { overflow:hidden; }
 #linkModal {
     z-index: 13000 !important;
 }
+
+/* DIY Guide modal navigation controls */
+.troubleshoot-guide-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 26px 18px;border-top:1px solid rgba(255,255,255,.1)}
+.troubleshoot-guide-nav{min-height:38px;padding:8px 13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:750;cursor:pointer;transition:background .18s ease,border-color .18s ease,opacity .18s ease}
+.troubleshoot-guide-nav:not(:disabled):hover{border-color:var(--hub-accent,#c92332);background:var(--hub-accent-soft)}
+.troubleshoot-guide-nav:disabled{opacity:.35;cursor:not-allowed}
+.troubleshoot-guide-position{color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+@media(max-width:600px){.troubleshoot-guide-footer{padding:12px 18px 16px}.troubleshoot-guide-nav{padding:8px 10px;font-size:11px}}
