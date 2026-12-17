@@ -30,6 +30,9 @@
                 </nav>
                 <div class="er175-nav-label er175-garage-label">MY GARAGE</div>
                 <nav class="er175-side-nav">
+                    <button type="button" class="er175-nav-item" data-er175-nav="dashboard"><span class="er175-nav-icon">▥</span><span>Ownership Dashboard</span></button>
+                </nav>
+                <nav class="er175-side-nav">
                     <button type="button" class="er175-nav-item" data-er175-nav="checklist"><span class="er175-nav-icon">☑</span><span>New Owner Checklist</span></button>
                     <button type="button" class="er175-nav-item" data-er175-nav="tracker"><span class="er175-nav-icon">◷</span><span>Maintenance Tracker</span></button>
                     <button type="button" class="er175-nav-item" data-er175-nav="fuel"><span class="er175-nav-icon">⛽</span><span>Fuel Economy</span></button>
@@ -50,11 +53,12 @@
         const titles = {
             parts: "Parts Finder", manual: "Owner's Manual", guides: "DIY Guides",
             diagnostics: "Diagnostics", cvt: "CVT Tuner",
-            checklist: "New Owner Checklist", tracker: "Maintenance Tracker", fuel: "Fuel Economy Tracker"
+            checklist: "New Owner Checklist", tracker: "Maintenance Tracker", fuel: "Fuel Economy Tracker", dashboard: "Ownership Dashboard"
         };
 
         const setActive = key => {
-            shell.classList.toggle("er175-owner-mode", ["checklist", "tracker", "fuel"].includes(key));
+            shell.classList.toggle("er175-owner-mode", ["checklist", "tracker", "fuel", "dashboard"].includes(key));
+            shell.classList.toggle("er175-dashboard-mode", key === "dashboard");
             shell.classList.toggle("er175-fuel-mode", key === "fuel");
             shell.querySelectorAll("[data-er175-nav]").forEach(button => {
                 const active = button.dataset.er175Nav === key;
@@ -83,6 +87,7 @@
                 if (key === "checklist") return goToOwnerTool("checklist");
                 if (key === "tracker") return goToOwnerTool("tracker");
                 if (key === "fuel") { if (typeof window.openER175FuelTracker === "function") window.openER175FuelTracker(); return; }
+                if (key === "dashboard") { if (typeof window.openER175OwnershipDashboard === "function") window.openER175OwnershipDashboard(); return; }
                 const tabs = { parts: "aftermarket", manual: "manual", guides: "troubleshoot", diagnostics: "diagnostics", cvt: "cvt" };
                 if (tabs[key] && typeof switchTab === "function") {
                     window.er175OwnerView = "checklist";
