@@ -5492,6 +5492,18 @@ input#search{
 
 
 /* TikTok Shop affiliate button — rendered only when the sheet has a link. */
+/* Pinduoduo purchase button — rendered only when the sheet contains a link. */
+.card-actions .button-pdd {
+    background: #e02e24;
+    color: #fff;
+    border: 1px solid #c9271e;
+}
+.card-actions .button-pdd:hover {
+    background: #c9271e;
+    border-color: #a91f18;
+    color: #fff;
+}
+
 .card-actions .button-tiktok {
     background: #111;
     color: #fff;
