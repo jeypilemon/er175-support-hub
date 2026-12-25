@@ -31,6 +31,7 @@ function renderPartCard(part) {
     const shopee = getSafeHttpUrl(part["Shopee"]);
     const lazada = getSafeHttpUrl(part["Lazada"]);
     const tiktok = getSafeHttpUrl(part["Tiktok Shop"]);
+    const pinduoduo = getSafeHttpUrl(part["Pinduoduo"] || part["Pinduoduo Link"]);
     const specClass = spec.toLowerCase().includes("plug") ? " plug-fit" : "";
 
     return `
@@ -43,9 +44,10 @@ function renderPartCard(part) {
                 ${compatibility ? `<div class="spec-compatibility">${escapeHTML(compatibility)}</div>` : ""}
                 ${modificationNotes ? `<div class="spec-modification-notes">${escapeHTML(modificationNotes)}</div>` : ""}
                 <div class="card-actions">
-                    ${shopee ? `<a class="button button-shopee" href="${escapeHTML(shopee)}" target="_blank" rel="noopener noreferrer">Buy in Shopee</a>` : ""}
-                    ${lazada ? `<a class="button button-lazada" href="${escapeHTML(lazada)}" target="_blank" rel="noopener noreferrer">Buy in Lazada</a>` : ""}
-                    ${tiktok ? `<a class="button button-tiktok" href="${escapeHTML(tiktok)}" target="_blank" rel="noopener noreferrer">Buy in TikTok</a>` : ""}
+                    ${shopee ? `<a class="button button-shopee" href="${escapeHTML(shopee)}" target="_blank" rel="noopener noreferrer"><img class="marketplace-icon" src="assets/images/marketplace-icons/shopee.svg" alt="" aria-hidden="true"><span>Buy in Shopee</span></a>` : ""}
+                    ${lazada ? `<a class="button button-lazada" href="${escapeHTML(lazada)}" target="_blank" rel="noopener noreferrer"><img class="marketplace-icon" src="assets/images/marketplace-icons/lazada.svg" alt="" aria-hidden="true"><span>Buy in Lazada</span></a>` : ""}
+                    ${tiktok ? `<a class="button button-tiktok" href="${escapeHTML(tiktok)}" target="_blank" rel="noopener noreferrer"><img class="marketplace-icon" src="assets/images/marketplace-icons/tiktok.svg" alt="" aria-hidden="true"><span>Buy in TikTok</span></a>` : ""}
+                    ${pinduoduo ? `<a class="button button-pinduoduo" href="${escapeHTML(pinduoduo)}" target="_blank" rel="noopener noreferrer"><img class="marketplace-icon" src="assets/images/marketplace-icons/pinduoduo.svg" alt="" aria-hidden="true"><span>Buy in Pinduoduo</span></a>` : ""}
                     ${shopee ? `<button class="copy-btn" type="button" data-copy-url="${escapeHTML(shopee)}" onclick="copyAffiliateLink(this.dataset.copyUrl)" aria-label="Copy Shopee link">🔗</button>` : ""}
                 </div>
             </div>
