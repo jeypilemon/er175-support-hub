@@ -6958,3 +6958,11 @@ html, body { background: var(--bg) !important; color: var(--text) !important; }
         flex-basis: 21px;
     }
 }
+
+
+/* Mobile parts layout: keep each product card full-width and single-column. */
+@media (max-width: 700px) {
+  #products.grid-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
