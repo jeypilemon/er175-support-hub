@@ -6927,3 +6927,71 @@ html, body { background: var(--bg) !important; color: var(--text) !important; }
     #diagnosticsContent .efi-card { padding:16px; }
 }
 @media(prefers-reduced-motion:reduce) { #diagnosticsContent .efi-card { transition:none; } }
+
+
+/* Temporary Christmas atmosphere: lightweight lights and gentle snowfall. */
+.christmas-lights {
+  position: fixed;
+  z-index: 9998;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 25px;
+  pointer-events: none;
+  overflow: hidden;
+}
+.christmas-wire {
+  position: absolute;
+  top: -9px;
+  left: -2%;
+  width: 104%;
+  height: 22px;
+  border-bottom: 1px solid rgba(45, 55, 48, .55);
+  border-radius: 0 0 50% 50%;
+}
+.christmas-bulb {
+  position: relative;
+  display: inline-block;
+  top: 8px;
+  width: 8px;
+  height: 11px;
+  margin-left: calc((100% - 224px) / 28);
+  border-radius: 50% 50% 45% 45%;
+  animation: christmas-glow 2.8s ease-in-out infinite alternate;
+  animation-delay: var(--bulb-delay);
+}
+.christmas-bulb-red { background: #e34b4b; box-shadow: 0 0 7px rgba(227,75,75,.55); }
+.christmas-bulb-green { background: #35a66a; box-shadow: 0 0 7px rgba(53,166,106,.55); }
+.christmas-bulb-gold { background: #f0c65a; box-shadow: 0 0 7px rgba(240,198,90,.55); }
+.christmas-bulb-blue { background: #68b9e8; box-shadow: 0 0 7px rgba(104,185,232,.5); }
+@keyframes christmas-glow {
+  from { opacity: .68; filter: brightness(.9); }
+  to { opacity: 1; filter: brightness(1.2); }
+}
+.christmas-snow {
+  position: fixed;
+  z-index: 9997;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.christmas-flake {
+  position: absolute;
+  top: -24px;
+  left: var(--snow-left);
+  color: #a9c9df;
+  font-size: var(--snow-size);
+  line-height: 1;
+  opacity: var(--snow-opacity);
+  text-shadow: 0 0 5px rgba(255,255,255,.7);
+  animation: christmas-fall var(--snow-duration) linear var(--snow-delay) infinite;
+  will-change: transform;
+}
+@keyframes christmas-fall {
+  from { transform: translate3d(0, -4vh, 0) rotate(0deg); }
+  to { transform: translate3d(var(--snow-drift), 108vh, 0) rotate(240deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow { display: none; }
+  .christmas-bulb { animation: none; }
+}
