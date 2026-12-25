@@ -6927,3 +6927,34 @@ html, body { background: var(--bg) !important; color: var(--text) !important; }
     #diagnosticsContent .efi-card { padding:16px; }
 }
 @media(prefers-reduced-motion:reduce) { #diagnosticsContent .efi-card { transition:none; } }
+
+
+/* Marketplace logos: cropped transparent assets at a consistent size. */
+.card-actions .button-shopee,
+.card-actions .button-lazada,
+.card-actions .button-tiktok,
+.card-actions .button-pinduoduo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.card-actions .marketplace-icon {
+    display: block;
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+    object-fit: contain;
+}
+.card-actions .button-pinduoduo {
+    background: #d9232e;
+    color: #fff;
+}
+.card-actions .button-pinduoduo:hover { background: #b91c27; }
+@media (max-width: 520px) {
+    .card-actions .marketplace-icon {
+        width: 21px;
+        height: 21px;
+        flex-basis: 21px;
+    }
+}
